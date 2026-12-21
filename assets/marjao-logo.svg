@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" role="img" aria-labelledby="title desc">
+  <title id="title">MARJAO emblem</title>
+  <desc id="desc">A minimal symmetrical Aries-inspired emblem in solid amber.</desc>
+  <g fill="none" stroke="#D9A56A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 475 C110 365 205 315 300 340 C420 372 480 505 500 770 C520 505 580 372 700 340 C795 315 890 365 890 475"/>
+  </g>
+</svg>
