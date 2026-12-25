@@ -61,6 +61,13 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   MX2:{code:"S",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear extended tie-rods; longitudinal reference ZJ."},
   MX6:{code:"T",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear threaded holes; longitudinal reference ZJ."}
  },
+ getBucklingIdealLengthMm(mountCode,strokeMm,spacerMm=0,rodExtensionMm=0){
+  const fc=this.buckling?.fcByMounting?.[mountCode];
+  const stroke=Number(strokeMm),spacer=Number(spacerMm),extension=Number(rodExtensionMm);
+  if(!Number.isFinite(fc)||![stroke,spacer,extension].every(Number.isFinite)||stroke<0||spacer<0||extension<0)return null;
+  const combinedLengthMm=stroke+spacer+extension;
+  return {mountCode,fc,strokeMm:stroke,spacerMm:spacer,rodExtensionMm:extension,combinedLengthMm,idealLengthMm:combinedLengthMm*fc,source:"HAINZL ISO 6020/2 buckling verification chart instructions"};
+ },
  getMountingDatumDistanceMm(boreMm,mountCode,strokeMm){
   const boreIndex=this.dimensions.boreMm.indexOf(Number(boreMm));
   const ref=this.mountingLengthReferences[mountCode];
@@ -114,7 +121,7 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
  buckling:{
   method:"Manufacturer chart: LI = FC × (stroke + spacer + rod extension); compare pushing force and rod diameter with the chart.",
   fcByMounting:{MX5:0.7,ME5:0.7,MX3:0.7,MX1:0.7,ME6:1.5,MX2:1.5,MX6:1.5,MT1:1,MP3:2,MP5:2,MT2:2,MP1:2,MS2:0.7,MT4:1.5},
-  chartAvailable:true,chartDigitized:false,
+  chartAvailable:true,chartDigitized:false,idealLengthHelperAvailable:true,
   note:"The buckling chart is graphical and has not yet been digitized; do not treat an Euler approximation as an exact transcription."
  }
 };
