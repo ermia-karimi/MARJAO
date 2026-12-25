@@ -720,7 +720,8 @@ function calculateJackGuide(){
    for(let iteration=0;iteration<200;iteration++){
     const rodByRatio=Math.ceil((bore*rodRatio)/10)*10;
     const requiredRodByEuler=Math.pow((64*customBucklingSafety*designForce*Math.pow(customBucklingK*customFreeLength,2))/(Math.pow(Math.PI,3)*customElasticModulus),.25);
-    rod=Math.ceil(Math.max(rodByRatio,requiredRodByEuler)/10)*10;
+    const requiredRodByStress=Math.sqrt(4*designForce/(Math.PI*allowableRodStress));
+    rod=Math.ceil(Math.max(rodByRatio,requiredRodByEuler,requiredRodByStress)/10)*10;
     area=Math.PI*bore*bore/4;annularArea=area-Math.PI*rod*rod/4;
     if(rod<bore&&annularArea>0&&designForce/(annularArea*etaCylinder)*10<=targetPressureBar)break;
     bore+=10;
