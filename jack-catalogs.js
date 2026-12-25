@@ -149,7 +149,7 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   if(boreIndex<0||!ref||!Number.isFinite(Number(strokeMm))||Number(strokeMm)<0)return null;
   const raw=this.dimensions.rows[ref.row]?.[boreIndex];
   if(raw===undefined||raw===null)return null;
-  const text=String(raw),match=text.match(/^(\\d+(?:\\.\\d+)?)(\\+{1,2})$/);
+  const text=String(raw),match=text.match(/^([0-9]+(?:[.][0-9]+)?)([+]{1,2})$/);
   const baseMm=match?Number(match[1]):null;
   const strokeMultiplier=match?(match[2]==='++'?2:1):null;
   return {manufacturer:this.manufacturer,series:this.series[boreMm<=100?'25-100':'125-200'],boreMm:Number(boreMm),mountCode,row:ref.row,rawValue:text,baseMm,strokeMultiplier,strokeContributionMm:strokeMultiplier===null?null:Number(strokeMm)*strokeMultiplier,referenceValueMm:baseMm===null?null:baseMm+Number(strokeMm)*strokeMultiplier,dimensionType:'mounting_reference_only',notOverallClosedLength:true,source:this.source};
