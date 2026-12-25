@@ -597,7 +597,7 @@ function renderJackGuide(){
  form.innerHTML=`
  <button class="mode-switch jack-analysis-first" type="button" id="jackAnalysisMode">بررسی جک با ابعاد و مشخصات معلوم</button>
  <div class="circuit-builder-intro"><b>۱ ـ جک باید چه باری را بلند کند؟</b><p>وزن کل بار و قطعاتی را که همراه آن حرکت می‌کنند وارد کن.</p></div>
- <label class="calc-field"><span>وزن بار و سازه متحرک <small>کیلوگرم</small></span><input name="loadKg" type="number" min="1" step="any" value="1000" required></label>
+ <label class="calc-field"><span>ظرفیت بار قابل‌تحمل توسط یک جک <small>تن متریک</small></span><input name="loadTonnes" type="number" min="0.001" step="any" value="1" required></label>
  <div class="circuit-builder-intro"><b>۲ ـ جک چقدر باید حرکت کند؟</b><p>مقدار بیرون‌آمدن جک از حالت بسته.</p></div>
  <label class="calc-field"><span>مقدار حرکت جک (کورس) <small>میلی‌متر</small></span><input name="strokeMm" type="number" min="1" step="any" value="500" required></label>
  <div class="circuit-builder-intro"><b>۳ ـ حرکت چقدر زمان ببرد؟</b><p>زمان باز و بسته شدن جک را وارد کن تا دبی روغن موردنیاز محاسبه شود.</p></div>
@@ -626,7 +626,7 @@ function renderJackGuide(){
  document.getElementById('jackAnalysisMode')?.addEventListener('click',()=>openCalculator('cylinder'));
 }
 function calculateJackGuide(){
- const fd=new FormData(form),load=Number(fd.get('loadKg')),stroke=Number(fd.get('strokeMm'));
+ const fd=new FormData(form),loadTonnes=Number(fd.get('loadTonnes')),load=loadTonnes*1000,stroke=Number(fd.get('strokeMm'));
  const tExt=Number(fd.get('extendTimeS')),tRet=Number(fd.get('retractTimeS'));
  const maxOd=fd.get('maxOdMm')===''?null:Number(fd.get('maxOdMm')),maxLen=fd.get('maxLengthMm')===''?null:Number(fd.get('maxLengthMm'));
  const rodExtension=fd.get('rodExtensionMm')===''?0:Number(fd.get('rodExtensionMm'));
@@ -688,11 +688,29 @@ function calculateJackGuide(){
  candidates.sort((a,b)=>a.score-b.score);
  const chosen=candidates[0];
  if(!chosen){
-  const minPressureBore=Object.keys(catalog.bores).map(Number).find(b=>designForce/(Math.PI*b*b/4*etaCylinder)*10<=maxWorkingPressureBar);
-  const otherFamilies=['ISO 6020-1 (سری متوسط، ۱۶۰ بار)','ISO 6020-3 (سری کامپکت، قطر ۲۵۰ تا ۵۰۰، ۱۶۰ بار)','ISO 6022 (سری ۲۵۰ بار)'];
-  const rejectionLabels=[['فشار سمت بازشدن',rejections.pressure],['استحکام کمانشی میله',rejections.buckling],['فشار سمت جمع‌شدن',rejections.retractPressure],['محدودیت قطر خارجی',rejections.diameter],['محدودیت طول بسته',rejections.length],['کمبود داده ابعادی',rejections.rodData]].filter(x=>x[1]>0);
-  const rejectionHtml=rejectionLabels.length?'<li>علت‌های رد گزینه‌ها: '+rejectionLabels.map(x=>x[0]+' ('+x[1]+')').join('، ')+'</li>':'';
-  results.innerHTML=`<div class="result-heading"><span class="eyebrow">نتیجه امکان‌سنجی</span><h3>در بانک ابعادی فعلی، گزینه سازگار پیدا نشد</h3></div>${hainzlCandidatesHtml}<div class="engineering-notes"><ul>${rejectionHtml}<li>${minPressureBore?'حداقل قطر لازم از نظر فشار در محدوده موجود قابل بررسی است، اما ترکیب قطر، شفت، نصب و محدودیت‌های فضای واردشده گزینه‌ای را باقی نگذاشت.':'نیاز فشاری از ظرفیت سری SH با فشار نامی ۱۶۰ bar بیشتر است.'}</li><li>خانواده‌های ${otherFamilies.join('، ')} برای توسعه بعدی شناسایی شده‌اند، اما تا ورود جدول ابعادی و کاتالوگ سازنده، طول نصب دقیق از آن‌ها تولید نمی‌شود.</li><li>محدودیت‌ها را بازبینی کن یا برای فشار بالاتر و ابعاد خارج از بانک فعلی، طراحی اختصاصی با اطلاعات سازنده انجام بده.</li></ul></div>`;return;
+  const pressures=[160,210,250,315],rows=[];
+  for(const targetPressureBar of pressures){
+   const theoreticalBore=Math.sqrt((4*designForce)/(Math.PI*(targetPressureBar*1e5)*etaCylinder))*1000;
+   const bore=Math.ceil(theoreticalBore/10)*10,area=Math.PI*bore*bore/4;
+   const rod=Math.ceil((bore*.70)/10)*10;
+   if(rod>=bore)continue;
+   const annularArea=area-Math.PI*rod*rod/4;
+   const pressureExtend=designForce/(area*etaCylinder)*10;
+   const pressureRetract=designForce/(annularArea*etaCylinder)*10;
+   const workingPressure=Math.max(pressureExtend,pressureRetract);
+   const wall=wallFor(bore,workingPressure),od=Number.isFinite(wall)?bore+2*wall:Infinity;
+   const volumeExtend=area*stroke/1e6,volumeRetract=annularArea*stroke/1e6;
+   const flowExtend=volumeExtend/tExt*60,flowRetract=volumeRetract/tRet*60;
+   const designFlow=Math.max(flowExtend,flowRetract);
+   const pumpPressure=workingPressure*1.10;
+   const motorPower=pumpPressure*designFlow/600/.85*1.15;
+   rows.push({targetPressureBar,theoreticalBore,bore,rod,pressureExtend,pressureRetract,workingPressure,wall,od,volumeExtend,volumeRetract,flowExtend,flowRetract,designFlow,pumpPressure,motorPower,odFits:maxOd===null?null:od<=maxOd});
+  }
+  const customRows=rows.map(x=>'<tr><td>'+fmt(x.targetPressureBar,0)+'</td><td>'+fmt(x.theoreticalBore,1)+' / '+fmt(x.bore,0)+'</td><td>'+fmt(x.rod,0)+'</td><td>'+fmt(x.pressureExtend,1)+'</td><td>'+fmt(x.pressureRetract,1)+'</td><td>'+(Number.isFinite(x.wall)?fmt(x.wall,0):'خارج از محدوده مدل')+'</td><td>'+(Number.isFinite(x.od)?fmt(x.od,0):'—')+'</td><td>'+(x.odFits===null?'ثبت نشده':x.odFits?'در محدوده':'بیش از حد')+'</td><td>'+fmt(x.designFlow,1)+'</td><td>'+fmt(x.motorPower,1)+'</td></tr>').join('');
+  const selected=rows.find(x=>x.targetPressureBar===250)||rows[0];
+  const volumeHtml=selected?'<div class="result-grid"><div class="result-item"><span>حجم سمت پیستون در هر کورس</span><strong>'+fmt(selected.volumeExtend,2)+'<small>لیتر</small></strong></div><div class="result-item"><span>حجم سمت میله در هر کورس</span><strong>'+fmt(selected.volumeRetract,2)+'<small>لیتر</small></strong></div><div class="result-item"><span>دبی بیشینه بر اساس زمان حرکت</span><strong>'+fmt(selected.designFlow,1)+'<small>لیتر بر دقیقه</small></strong></div><div class="result-item"><span>توان تقریبی موتور در سناریوی ۲۵۰ بار</span><strong>'+fmt(selected.motorPower,1)+'<small>کیلووات</small></strong></div></div>':'';
+  results.innerHTML='<div class="result-heading"><span class="eyebrow">طراحی خارج از بانک سازنده</span><h3>مسیر طراحی اولیه سفارشی برای یک جک</h3></div><div class="engineering-notes"><b>ظرفیت واردشده: '+fmt(loadTonnes,2)+' تن‌نیرو برای یک جک</b><p>بانک ابعادی فعلی تا این ظرفیت گزینه کاتالوگی سازگار ارائه نکرد؛ بنابراین محاسبه متوقف نشده و سناریوهای مستقل فشار بررسی شده‌اند. این اعداد مدل سازنده نیستند.</p></div><div class="table-wrap" style="overflow-x:auto"><table class="data-table"><thead><tr><th>فشار سناریو (bar)</th><th>قطر نظری / گرد‌شده (mm)</th><th>میله فرضی (mm)</th><th>فشار بازشدن (bar)</th><th>فشار جمع‌شدن (bar)</th><th>ضخامت مقدماتی (mm)</th><th>قطر خارجی تخمینی (mm)</th><th>محدودیت قطر</th><th>دبی لازم (L/min)</th><th>توان موتور (kW)</th></tr></thead><tbody>'+customRows+'</tbody></table></div>'+volumeHtml+'<div class="engineering-notes"><b>محدودیت‌های طراحی سفارشی</b><ul><li>قطر پیستون از نیروی طراحی با ضریب بار ۱٫۵ و بازده فرضی ۹۰٪ محاسبه شده؛ قطر اجرایی به نزدیک‌ترین ۱۰ میلی‌متر رو به بالا گرد شده است. فشارهای باز و جمع‌شدن پس از گردکردن جداگانه محاسبه شده‌اند.</li><li>قطر میله در این جدول صرفاً سناریوی هندسی برابر ۷۰٪ قطر پیستون است؛ انتخاب آن بدون طول آزاد واقعی، نوع تکیه‌گاه، جنس، شرایط راهنمایی و تحلیل کمانش قابل تأیید نیست.</li><li>ضخامت جداره و قطر خارجی فقط تخمین مقدماتی بر پایه تنش مجاز فرضی ۸۰ MPa، ضریب طراحی ۱٫۵ و اضافه ضخامت ۱٫۵ میلی‌متر هستند. طراحی واقعی باید با روش معتبر مخازن/سیلندرهای ضخیم، تمرکز تنش، خستگی، رزوه گلویی، درپوش، اتصالات و کیفیت ساخت بررسی شود.</li><li>'+(maxOd===null?'محدودیت قطر خارجی وارد نشده است.':'محدودیت قطر خارجی '+fmt(maxOd,0)+' mm فقط با قطر خارجی تخمینی مقایسه شده؛ ردیف‌های «بیش از حد» در فضای اعلام‌شده جا نمی‌شوند.')+'</li><li>'+(maxLen===null?'طول نصب محدود نشده است.':'حداکثر طول بسته '+fmt(maxLen,0)+' mm وارد شده، اما طول نهایی جک سفارشی بدون نقشه هندسی قابل محاسبه یا تأیید نیست و این محدودیت هنوز قابل ارزیابی نیست.')+'</li><li>دبی و توان محرک بر اساس زمان‌های حرکت و فشار محاسباتی تخمین زده شده‌اند؛ انتخاب پمپ، موتور، خنک‌کاری و تجهیزات حفاظتی نیازمند بررسی چرخه کاری و منحنی واقعی تجهیزات است.</li><li><b>این خروجی طراحی اولیه سفارشی و غیرکاتالوگی است؛ نقشه ساخت، تأیید سازنده یا تأیید ایمنی محسوب نمی‌شود.</b> برای ظرفیت‌های سنگین، بازبینی مهندس طراح سیلندر و محاسبات مستقل سازه‌ای الزامی است.</li></ul></div>';
+  return;
  }
  const {bore,rod,rodKey,rodSpec,pressureBar,wall,od,closedLength,area,annularArea,mountCode,mountBase,rodEndDelta,fc,idealBucklingLength}=chosen;
  const volExtend=area*stroke/1e6,volRetract=annularArea*stroke/1e6,flowExtend=volExtend/tExt*60,flowRetract=volRetract/tRet*60,designFlow=Math.max(flowExtend,flowRetract),pumpOverall=.85;
