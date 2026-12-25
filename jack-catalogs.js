@@ -61,6 +61,34 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   MX2:{code:"S",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear extended tie-rods; longitudinal reference ZJ."},
   MX6:{code:"T",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear threaded holes; longitudinal reference ZJ."}
  },
+ getHydraulicSizingCandidates({designForceN,strokeMm,mountCode="AUTO",maxPressureBar=160,efficiency=0.9,maxResults=12}){
+  const force=Number(designForceN),stroke=Number(strokeMm),eta=Number(efficiency),pMax=Number(maxPressureBar);
+  if(!Number.isFinite(force)||force<=0||!Number.isFinite(stroke)||stroke<=0||!Number.isFinite(eta)||eta<=0||eta>1||!Number.isFinite(pMax)||pMax<=0)return [];
+  const mounts=mountCode==="AUTO"?Object.keys(this.mountings):[mountCode];
+  const out=[];
+  for(const boreMm of this.dimensions.boreMm){
+   const areaMm2=Math.PI*boreMm*boreMm/4;
+   const extendBar=force/(areaMm2*eta)*10;
+   if(extendBar>pMax)continue;
+   for(const rodMm of (this.bores[boreMm]?.rods||[])){
+    const annularAreaMm2=areaMm2-Math.PI*rodMm*rodMm/4;
+    if(annularAreaMm2<=0)continue;
+    const retractBar=force/(annularAreaMm2*eta)*10;
+    const requiredBar=Math.max(extendBar,retractBar);
+    if(requiredBar>pMax)continue;
+    const end=this.rodEndDimensions[rodMm];
+    for(const code of mounts){
+     const mounting=this.mountings[code];
+     if(!mounting)continue;
+     const minStroke=this.bores[boreMm].minStroke?.[code]??this.bores[boreMm].minStroke?.general??0;
+     if(stroke<minStroke)continue;
+     const datum=this.getMountingDatumDistanceMm(boreMm,code,stroke);
+     out.push({manufacturer:"HAINZL",series:this.bores[boreMm].series,boreMm,rodMm,rodThread:end?.KK||null,mountCode:code,mountingCode:mounting.code,fc:mounting.fc,extendPressureBar:extendBar,retractPressureBar:retractBar,requiredPressureBar:requiredBar,minStrokeMm:minStroke,mountingReference:datum,overallClosedLengthAvailable:false,bucklingStatus:"not_digitized",status:"hydraulic_and_catalog_geometry_candidate_only"});
+    }
+   }
+  }
+  return out.sort((a,b)=>a.boreMm-b.boreMm||b.rodMm-a.rodMm||a.requiredPressureBar-b.requiredPressureBar).slice(0,Math.max(1,Number(maxResults)||12));
+ },
  getBucklingLimitDaN(rodDiameterMm,idealLengthMm){
   const rod=Number(rodDiameterMm),length=Number(idealLengthMm);
   const points=this.buckling?.curves?.[rod];
