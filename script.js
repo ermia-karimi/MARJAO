@@ -613,6 +613,8 @@ function renderJackGuide(){
  </select></label>
  <p class="field-help">ضریب طول مؤثر کمانش از نوع نصب سازنده استخراج می‌شود. در حالت خودکار، حالت‌های نصب مجاز بررسی می‌شوند.</p>
  <label class="calc-field"><span>طول رابط یا فاصله‌انداز بین سر میله و بار <small>میلی‌متر ـ در صورت وجود</small></span><input name="rodExtensionMm" type="number" min="0" step="any" value="0"></label>
+ <label class="calc-field"><span>شرایط تکیه‌گاهی میله برای غربالگری کمانش <small>مدل ایده‌آل‌شده</small></span><select name="customBucklingSupport"><option value="1">دو سر مفصلی ـ K=1</option><option value="0.7">یک سر گیردار و یک سر مفصلی ـ K=0.7</option><option value="0.5">دو سر گیردار ـ K=0.5</option><option value="2">یک سر آزاد و یک سر گیردار ـ K=2</option></select></label>
+ <p class="field-help">این انتخاب فقط مدل ایده‌آل کمانش اویلر را تعیین می‌کند؛ اتصال واقعی جک، لقی، بار جانبی و راهنمایی میله باید جداگانه بررسی شوند.</p>
  <label class="calc-field"><span>نوع سر میله پیستون <small>طبق کاتالوگ مرجع</small></span><select name="rodEndType">
  <option value="AUTO">انتخاب خودکار بر اساس استحکام</option><option value="standard">استاندارد 0R ـ رزوه معمولی</option><option value="reinforced">تقویت‌شده 1R ـ رزوه و میله قوی‌تر</option>
  </select></label>
@@ -629,7 +631,7 @@ function calculateJackGuide(){
  const fd=new FormData(form),loadTonnes=Number(fd.get('loadTonnes')),load=loadTonnes*1000,stroke=Number(fd.get('strokeMm'));
  const tExt=Number(fd.get('extendTimeS')),tRet=Number(fd.get('retractTimeS'));
  const maxOd=fd.get('maxOdMm')===''?null:Number(fd.get('maxOdMm')),maxLen=fd.get('maxLengthMm')===''?null:Number(fd.get('maxLengthMm'));
- const rodExtension=fd.get('rodExtensionMm')===''?0:Number(fd.get('rodExtensionMm'));
+ const rodExtension=fd.get('rodExtensionMm')===''?0:Number(fd.get('rodExtensionMm'));const customBucklingK=Number(fd.get('customBucklingSupport')||1);
  const requestedMount=String(fd.get('mountCode')||'AUTO'),requestedRodEnd=String(fd.get('rodEndType')||'AUTO');
  if(!(load>0&&stroke>0&&tExt>0&&tRet>0)||(maxOd!==null&&!(maxOd>0))||(maxLen!==null&&!(maxLen>0))||!(rodExtension>=0))throw Error('وزن، کورس و زمان حرکت باید مثبت باشند؛ محدودیت‌های فضای نصب و طول رابط نیز باید معتبر باشند.');
  const g=9.80665,loadFactor=1.5,etaCylinder=.90,maxWorkingPressureBar=160,E=210000,allowableRodStress=90,bucklingSafety=3,allowableHoopStress=80,pressureDesignFactor=1.5,corrosionAllowance=1.5;
@@ -688,12 +690,22 @@ function calculateJackGuide(){
  candidates.sort((a,b)=>a.score-b.score);
  const chosen=candidates[0];
  if(!chosen){
-  const pressures=[160,210,250,315],rows=[];
+  const pressures=[160,210,250,315],rows=[],customElasticModulus=210000,customBucklingSafety=3,customFreeLength=Math.max(1,stroke+rodExtension);
   for(const targetPressureBar of pressures){
    const rodRatio=.70; const theoreticalBore=Math.sqrt((4*designForce)/(Math.PI*(targetPressureBar*1e5)*etaCylinder*(1-rodRatio*rodRatio)))*1000;
-   let bore=Math.ceil(theoreticalBore/10)*10,rod=Math.ceil((bore*rodRatio)/10)*10,area=Math.PI*bore*bore/4,annularArea=area-Math.PI*rod*rod/4;
-   while(rod>=bore||designForce/(annularArea*etaCylinder)*10>targetPressureBar){bore+=10;rod=Math.ceil((bore*rodRatio)/10)*10;area=Math.PI*bore*bore/4;annularArea=area-Math.PI*rod*rod/4;}
-   if(!(annularArea>0))continue;
+   let bore=Math.ceil(theoreticalBore/10)*10,rod=0,area=0,annularArea=0,eulerCriticalLoad=0,bucklingSafetyActual=0;
+   for(let iteration=0;iteration<200;iteration++){
+    const rodByRatio=Math.ceil((bore*rodRatio)/10)*10;
+    const requiredRodByEuler=Math.pow((64*customBucklingSafety*designForce*Math.pow(customBucklingK*customFreeLength,2))/(Math.pow(Math.PI,3)*customElasticModulus),.25);
+    rod=Math.ceil(Math.max(rodByRatio,requiredRodByEuler)/10)*10;
+    area=Math.PI*bore*bore/4;annularArea=area-Math.PI*rod*rod/4;
+    if(rod<bore&&annularArea>0&&designForce/(annularArea*etaCylinder)*10<=targetPressureBar)break;
+    bore+=10;
+   }
+   if(!(annularArea>0)||rod>=bore||designForce/(annularArea*etaCylinder)*10>targetPressureBar)continue;
+   const rodInertia=Math.PI*Math.pow(rod,4)/64;
+   eulerCriticalLoad=Math.pow(Math.PI,2)*customElasticModulus*rodInertia/Math.pow(customBucklingK*customFreeLength,2);
+   bucklingSafetyActual=eulerCriticalLoad/designForce;
    const pressureExtend=designForce/(area*etaCylinder)*10;
    const pressureRetract=designForce/(annularArea*etaCylinder)*10;
    const workingPressure=Math.max(pressureExtend,pressureRetract);
@@ -703,12 +715,12 @@ function calculateJackGuide(){
    const designFlow=Math.max(flowExtend,flowRetract);
    const pumpPressure=workingPressure*1.10;
    const motorPower=pumpPressure*designFlow/600/.85*1.15;
-   rows.push({targetPressureBar,theoreticalBore,bore,rod,pressureExtend,pressureRetract,workingPressure,wall,od,volumeExtend,volumeRetract,flowExtend,flowRetract,designFlow,pumpPressure,motorPower,odFits:maxOd===null?null:od<=maxOd});
+   rows.push({targetPressureBar,theoreticalBore,bore,rod,pressureExtend,pressureRetract,workingPressure,wall,od,volumeExtend,volumeRetract,flowExtend,flowRetract,designFlow,pumpPressure,motorPower,eulerCriticalLoad,bucklingSafetyActual,odFits:maxOd===null?null:od<=maxOd});
   }
-  const customRows=rows.map(x=>'<tr><td>'+fmt(x.targetPressureBar,0)+'</td><td>'+fmt(x.theoreticalBore,1)+' / '+fmt(x.bore,0)+'</td><td>'+fmt(x.rod,0)+'</td><td>'+fmt(x.pressureExtend,1)+'</td><td>'+fmt(x.pressureRetract,1)+'</td><td>'+(Number.isFinite(x.wall)?fmt(x.wall,0):'خارج از محدوده مدل')+'</td><td>'+(Number.isFinite(x.od)?fmt(x.od,0):'—')+'</td><td>'+(x.odFits===null?'ثبت نشده':x.odFits?'در محدوده':'بیش از حد')+'</td><td>'+fmt(x.designFlow,1)+'</td><td>'+fmt(x.motorPower,1)+'</td></tr>').join('');
+  const customRows=rows.map(x=>'<tr><td>'+fmt(x.targetPressureBar,0)+'</td><td>'+fmt(x.theoreticalBore,1)+' / '+fmt(x.bore,0)+'</td><td>'+fmt(x.rod,0)+'</td><td>'+fmt(x.bucklingSafetyActual,2)+'</td><td>'+fmt(x.pressureExtend,1)+'</td><td>'+fmt(x.pressureRetract,1)+'</td><td>'+(Number.isFinite(x.wall)?fmt(x.wall,0):'خارج از محدوده مدل')+'</td><td>'+(Number.isFinite(x.od)?fmt(x.od,0):'—')+'</td><td>'+(x.odFits===null?'ثبت نشده':x.odFits?'در محدوده':'بیش از حد')+'</td><td>'+fmt(x.designFlow,1)+'</td><td>'+fmt(x.motorPower,1)+'</td></tr>').join('');
   const selected=rows.find(x=>x.targetPressureBar===250)||rows[0];
   const volumeHtml=selected?'<div class="result-grid"><div class="result-item"><span>حجم سمت پیستون در هر کورس</span><strong>'+fmt(selected.volumeExtend,2)+'<small>لیتر</small></strong></div><div class="result-item"><span>حجم سمت میله در هر کورس</span><strong>'+fmt(selected.volumeRetract,2)+'<small>لیتر</small></strong></div><div class="result-item"><span>دبی بیشینه بر اساس زمان حرکت</span><strong>'+fmt(selected.designFlow,1)+'<small>لیتر بر دقیقه</small></strong></div><div class="result-item"><span>توان تقریبی موتور در سناریوی ۲۵۰ بار</span><strong>'+fmt(selected.motorPower,1)+'<small>کیلووات</small></strong></div></div>':'';
-  results.innerHTML='<div class="result-heading"><span class="eyebrow">طراحی خارج از بانک سازنده</span><h3>مسیر طراحی اولیه سفارشی برای یک جک</h3></div><div class="engineering-notes"><b>ظرفیت واردشده: '+fmt(loadTonnes,2)+' تن‌نیرو برای یک جک</b><p>بانک ابعادی فعلی تا این ظرفیت گزینه کاتالوگی سازگار ارائه نکرد؛ بنابراین محاسبه متوقف نشده و سناریوهای مستقل فشار بررسی شده‌اند. این اعداد مدل سازنده نیستند.</p></div><div class="table-wrap" style="overflow-x:auto"><table class="data-table"><thead><tr><th>فشار سناریو (bar)</th><th>قطر نظری / گرد‌شده (mm)</th><th>میله فرضی (mm)</th><th>فشار بازشدن (bar)</th><th>فشار جمع‌شدن (bar)</th><th>ضخامت مقدماتی (mm)</th><th>قطر خارجی تخمینی (mm)</th><th>محدودیت قطر</th><th>دبی لازم (L/min)</th><th>توان موتور (kW)</th></tr></thead><tbody>'+customRows+'</tbody></table></div>'+volumeHtml+'<div class="engineering-notes"><b>محدودیت‌های طراحی سفارشی</b><ul><li>قطر پیستون از نیروی طراحی با ضریب بار ۱٫۵ و بازده فرضی ۹۰٪ محاسبه شده؛ قطر اجرایی به نزدیک‌ترین ۱۰ میلی‌متر رو به بالا گرد شده است. فشارهای باز و جمع‌شدن پس از گردکردن جداگانه محاسبه شده‌اند.</li><li>قطر میله در این جدول صرفاً سناریوی هندسی برابر ۷۰٪ قطر پیستون است؛ انتخاب آن بدون طول آزاد واقعی، نوع تکیه‌گاه، جنس، شرایط راهنمایی و تحلیل کمانش قابل تأیید نیست.</li><li>ضخامت جداره و قطر خارجی فقط تخمین مقدماتی بر پایه تنش مجاز فرضی ۸۰ MPa، ضریب طراحی ۱٫۵ و اضافه ضخامت ۱٫۵ میلی‌متر هستند. طراحی واقعی باید با روش معتبر مخازن/سیلندرهای ضخیم، تمرکز تنش، خستگی، رزوه گلویی، درپوش، اتصالات و کیفیت ساخت بررسی شود.</li><li>'+(maxOd===null?'محدودیت قطر خارجی وارد نشده است.':'محدودیت قطر خارجی '+fmt(maxOd,0)+' mm فقط با قطر خارجی تخمینی مقایسه شده؛ ردیف‌های «بیش از حد» در فضای اعلام‌شده جا نمی‌شوند.')+'</li><li>'+(maxLen===null?'طول نصب محدود نشده است.':'حداکثر طول بسته '+fmt(maxLen,0)+' mm وارد شده، اما طول نهایی جک سفارشی بدون نقشه هندسی قابل محاسبه یا تأیید نیست و این محدودیت هنوز قابل ارزیابی نیست.')+'</li><li>دبی و توان محرک بر اساس زمان‌های حرکت و فشار محاسباتی تخمین زده شده‌اند؛ انتخاب پمپ، موتور، خنک‌کاری و تجهیزات حفاظتی نیازمند بررسی چرخه کاری و منحنی واقعی تجهیزات است.</li><li><b>این خروجی طراحی اولیه سفارشی و غیرکاتالوگی است؛ نقشه ساخت، تأیید سازنده یا تأیید ایمنی محسوب نمی‌شود.</b> برای ظرفیت‌های سنگین، بازبینی مهندس طراح سیلندر و محاسبات مستقل سازه‌ای الزامی است.</li></ul></div>';
+  results.innerHTML='<div class="result-heading"><span class="eyebrow">طراحی خارج از بانک سازنده</span><h3>مسیر طراحی اولیه سفارشی برای یک جک</h3></div><div class="engineering-notes"><b>ظرفیت واردشده: '+fmt(loadTonnes,2)+' تن‌نیرو برای یک جک</b><p>بانک ابعادی فعلی تا این ظرفیت گزینه کاتالوگی سازگار ارائه نکرد؛ بنابراین محاسبه متوقف نشده و سناریوهای مستقل فشار بررسی شده‌اند. این اعداد مدل سازنده نیستند.</p></div><div class="table-wrap" style="overflow-x:auto"><table class="data-table"><thead><tr><th>فشار سناریو (bar)</th><th>قطر نظری / گرد‌شده (mm)</th><th>قطر میله پس از غربالگری (mm)</th><th>ضریب اطمینان اویلر</th><th>فشار بازشدن (bar)</th><th>فشار جمع‌شدن (bar)</th><th>ضخامت مقدماتی (mm)</th><th>قطر خارجی تخمینی (mm)</th><th>محدودیت قطر</th><th>دبی لازم (L/min)</th><th>توان موتور (kW)</th></tr></thead><tbody>'+customRows+'</tbody></table></div>'+volumeHtml+'<div class="engineering-notes"><b>محدودیت‌های طراحی سفارشی</b><ul><li>قطر پیستون از نیروی طراحی با ضریب بار ۱٫۵ و بازده فرضی ۹۰٪ محاسبه شده؛ قطر اجرایی به نزدیک‌ترین ۱۰ میلی‌متر رو به بالا گرد شده است. فشارهای باز و جمع‌شدن پس از گردکردن جداگانه محاسبه شده‌اند.</li><li>قطر میله از بزرگ‌ترِ نسبت هندسی ۷۰٪ قطر پیستون و قطر لازم در غربالگری اویلر با ضریب اطمینان هدف ۳ انتخاب شده است. طول آزاد فرضی برابر کورس به‌علاوه طول رابط است؛ ضریب K از شرایط تکیه‌گاهی انتخابی گرفته شده. این فقط غربالگری ستون ایده‌آل است و جایگزین تحلیل کمانش واقعی، بار جانبی، لقی، راهنمایی، تنش موضعی و اتصال سرمیله نیست.</li><li>ضخامت جداره و قطر خارجی فقط تخمین مقدماتی بر پایه تنش مجاز فرضی ۸۰ MPa، ضریب طراحی ۱٫۵ و اضافه ضخامت ۱٫۵ میلی‌متر هستند. طراحی واقعی باید با روش معتبر مخازن/سیلندرهای ضخیم، تمرکز تنش، خستگی، رزوه گلویی، درپوش، اتصالات و کیفیت ساخت بررسی شود.</li><li>'+(maxOd===null?'محدودیت قطر خارجی وارد نشده است.':'محدودیت قطر خارجی '+fmt(maxOd,0)+' mm فقط با قطر خارجی تخمینی مقایسه شده؛ ردیف‌های «بیش از حد» در فضای اعلام‌شده جا نمی‌شوند.')+'</li><li>'+(maxLen===null?'طول نصب محدود نشده است.':'حداکثر طول بسته '+fmt(maxLen,0)+' mm وارد شده، اما طول نهایی جک سفارشی بدون نقشه هندسی قابل محاسبه یا تأیید نیست و این محدودیت هنوز قابل ارزیابی نیست.')+'</li><li>دبی و توان محرک بر اساس زمان‌های حرکت و فشار محاسباتی تخمین زده شده‌اند؛ انتخاب پمپ، موتور، خنک‌کاری و تجهیزات حفاظتی نیازمند بررسی چرخه کاری و منحنی واقعی تجهیزات است.</li><li><b>این خروجی طراحی اولیه سفارشی و غیرکاتالوگی است؛ نقشه ساخت، تأیید سازنده یا تأیید ایمنی محسوب نمی‌شود.</b> برای ظرفیت‌های سنگین، بازبینی مهندس طراح سیلندر و محاسبات مستقل سازه‌ای الزامی است.</li></ul></div>';
   return;
  }
  const {bore,rod,rodKey,rodSpec,pressureBar,wall,od,closedLength,area,annularArea,mountCode,mountBase,rodEndDelta,fc,idealBucklingLength}=chosen;
