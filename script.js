@@ -611,6 +611,8 @@ function renderJackGuide(){
  <option value="MS2">MS2 ـ پایه جانبی</option><option value="MT1">MT1 ـ ترونیون جلو</option><option value="MT2">MT2 ـ ترونیون عقب</option><option value="MT4">MT4 ـ ترونیون میانی</option>
  <option value="MX1">MX1 ـ تای‌راد بیرون‌زده دو طرف</option><option value="MX2">MX2 ـ تای‌راد بیرون‌زده عقب</option><option value="MX3">MX3 ـ تای‌راد بیرون‌زده جلو</option>
  </select></label>
+ <p class="field-help">ضریب طول مؤثر کمانش از نوع نصب سازنده استخراج می‌شود. در حالت خودکار، حالت‌های نصب مجاز بررسی می‌شوند.</p>
+ <label class="calc-field"><span>طول رابط یا فاصله‌انداز بین سر میله و بار <small>میلی‌متر ـ در صورت وجود</small></span><input name="rodExtensionMm" type="number" min="0" step="any" value="0"></label>
  <label class="calc-field"><span>نوع سر میله پیستون <small>طبق کاتالوگ مرجع</small></span><select name="rodEndType">
  <option value="AUTO">انتخاب خودکار بر اساس استحکام</option><option value="standard">استاندارد 0R ـ رزوه معمولی</option><option value="reinforced">تقویت‌شده 1R ـ رزوه و میله قوی‌تر</option>
  </select></label>
@@ -626,9 +628,11 @@ function calculateJackGuide(){
  const fd=new FormData(form),load=Number(fd.get('loadKg')),stroke=Number(fd.get('strokeMm'));
  const tExt=Number(fd.get('extendTimeS')),tRet=Number(fd.get('retractTimeS'));
  const maxOd=fd.get('maxOdMm')===''?null:Number(fd.get('maxOdMm')),maxLen=fd.get('maxLengthMm')===''?null:Number(fd.get('maxLengthMm'));
+ const rodExtension=fd.get('rodExtensionMm')===''?0:Number(fd.get('rodExtensionMm'));
  const requestedMount=String(fd.get('mountCode')||'AUTO'),requestedRodEnd=String(fd.get('rodEndType')||'AUTO');
- if(!(load>0&&stroke>0&&tExt>0&&tRet>0)||(maxOd!==null&&!(maxOd>0))||(maxLen!==null&&!(maxLen>0)))throw Error('وزن، کورس و زمان حرکت باید مثبت باشند؛ محدودیت‌های فضای نصب نیز باید معتبر باشند.');
- const g=9.80665,loadFactor=1.5,etaCylinder=.90,maxWorkingPressureBar=160,E=210000,allowableRodStress=90,bucklingSafety=3,endConditionK=2,allowableHoopStress=80,pressureDesignFactor=1.5,corrosionAllowance=1.5;
+ if(!(load>0&&stroke>0&&tExt>0&&tRet>0)||(maxOd!==null&&!(maxOd>0))||(maxLen!==null&&!(maxLen>0))||!(rodExtension>=0))throw Error('وزن، کورس و زمان حرکت باید مثبت باشند؛ محدودیت‌های فضای نصب و طول رابط نیز باید معتبر باشند.');
+ const g=9.80665,loadFactor=1.5,etaCylinder=.90,maxWorkingPressureBar=160,E=210000,allowableRodStress=90,bucklingSafety=3,allowableHoopStress=80,pressureDesignFactor=1.5,corrosionAllowance=1.5;
+ // Hainzl catalog mounting factor FC; LI = FC × (stroke + spacer/rod extension). Euler is a preliminary approximation.
  const designForce=load*g*loadFactor;
  const catalog={
   standard:'ISO 6020-2:2015 / Stern SH',
@@ -648,33 +652,30 @@ function calculateJackGuide(){
  const mountLabels={ME5:'فلنج مستطیلی جلو',ME6:'فلنج مستطیلی عقب',MP1:'گوشواره ثابت عقب',MP3:'چشم ساده ثابت عقب',MP5:'چشم عقب با بلبرینگ کروی',MS2:'پایه جانبی',MT1:'ترونیون جلو',MT2:'ترونیون عقب',MT4:'ترونیون میانی',MX1:'تای‌راد بیرون‌زده دو طرف',MX2:'تای‌راد بیرون‌زده عقب',MX3:'تای‌راد بیرون‌زده جلو'};
  const wallFor=(bore,pBar)=>{const p=pBar*.1*pressureDesignFactor,ri=bore/2;if(p>=allowableHoopStress)return Infinity;const tLam=ri*(Math.sqrt((allowableHoopStress+p)/(allowableHoopStress-p))-1)+corrosionAllowance;return Math.max(5,Math.ceil(tLam));};
  const fmt=(n,d=1)=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d});
- const candidates=[];
+ const candidates=[],rejections={pressure:0,buckling:0,retractPressure:0,diameter:0,length:0,rodData:0};
+ const fcByMount={ME5:.7,MX3:.7,MX1:.7,ME6:1.5,MX2:1.5,MT1:1,MP3:2,MP5:2,MT2:2,MP1:2,MS2:.7,MT4:1.5};
  for(const [boreText,spec] of Object.entries(catalog.bores)){
-  const bore=Number(boreText),area=Math.PI*bore*bore/4;
-  const pressureExtend=designForce/(area*etaCylinder)*10;
-  if(pressureExtend>maxWorkingPressureBar)continue;
-  const effectiveLength=endConditionK*(stroke+bore),bucklingLoad=designForce*bucklingSafety;
-  const rodBuckling=Math.pow((64*bucklingLoad*Math.pow(effectiveLength,2))/(Math.pow(Math.PI,3)*E),.25);
-  const rodStress=Math.sqrt(4*designForce/(Math.PI*allowableRodStress));
-  const rodNeed=Math.max(rodBuckling,rodStress);
-  const rodKeys=requestedRodEnd==='AUTO'?['standard','reinforced']:[requestedRodEnd];
-  for(const rodKey of rodKeys){
-   const rodSpec=spec.rods[rodKey];if(!rodSpec||rodSpec.d<rodNeed||rodSpec.d>=bore)continue;
-   const rod=rodSpec.d,annularArea=area-Math.PI*rod*rod/4;
-   if(!(annularArea>0))continue;
-   const pressureRetract=designForce/(annularArea*etaCylinder)*10,pressureBar=Math.max(pressureExtend,pressureRetract);
-   if(pressureBar>maxWorkingPressureBar)continue;
-   const wall=wallFor(bore,pressureBar);if(!Number.isFinite(wall))continue;
-   const od=bore+2*wall;if(maxOd!==null&&od>maxOd)continue;
-   const mountKeys=requestedMount==='AUTO'?Object.keys(spec.mount):[requestedMount];
-   for(const mountCode of mountKeys){
-    const mountBase=spec.mount[mountCode];if(!Number.isFinite(mountBase))continue;
-    const standardEc=spec.rods.standard.ec;
-    const rodEndDelta=rodSpec.ec-standardEc;
-    const closedLength=mountBase+stroke+rodEndDelta;
-    if(maxLen!==null&&closedLength>maxLen)continue;
+  const bore=Number(boreText),area=Math.PI*bore*bore/4,pressureExtend=designForce/(area*etaCylinder)*10;
+  if(pressureExtend>maxWorkingPressureBar){rejections.pressure++;continue;}
+  const mountKeys=requestedMount==='AUTO'?Object.keys(spec.mount):[requestedMount],rodKeys=requestedRodEnd==='AUTO'?['standard','reinforced']:[requestedRodEnd];
+  for(const mountCode of mountKeys){
+   const mountBase=spec.mount[mountCode];if(!Number.isFinite(mountBase))continue;
+   const fc=fcByMount[mountCode];if(!Number.isFinite(fc)){rejections.rodData++;continue;}
+   const idealBucklingLength=fc*(stroke+rodExtension),bucklingLoad=designForce*bucklingSafety;
+   const rodBuckling=Math.pow((64*bucklingLoad*Math.pow(idealBucklingLength,2))/(Math.pow(Math.PI,3)*E),.25);
+   const rodStress=Math.sqrt(4*designForce/(Math.PI*allowableRodStress)),rodNeed=Math.max(rodBuckling,rodStress);
+   for(const rodKey of rodKeys){
+    const rodSpec=spec.rods[rodKey];if(!rodSpec){rejections.rodData++;continue;}
+    const rod=rodSpec.d;if(rod<rodNeed||rod>=bore){rejections.buckling++;continue;}
+    const annularArea=area-Math.PI*rod*rod/4;if(!(annularArea>0)){rejections.rodData++;continue;}
+    const pressureRetract=designForce/(annularArea*etaCylinder)*10,pressureBar=Math.max(pressureExtend,pressureRetract);
+    if(pressureBar>maxWorkingPressureBar){rejections.retractPressure++;continue;}
+    const wall=wallFor(bore,pressureBar);if(!Number.isFinite(wall)){rejections.rodData++;continue;}
+    const od=bore+2*wall;if(maxOd!==null&&od>maxOd){rejections.diameter++;continue;}
+    const standardEc=spec.rods.standard.ec,rodEndDelta=rodSpec.ec-standardEc,closedLength=mountBase+stroke+rodEndDelta;
+    if(maxLen!==null&&closedLength>maxLen){rejections.length++;continue;}
     const compactScore=(od/Math.max(1,maxOd||250))*.30+(closedLength/Math.max(1,maxLen||Math.max(stroke+500,1000)))*.40+(bore/200)*.15+(rodKey==='standard'?0:.10)+(mountCode==='MP5'?.05:0);
-    candidates.push({bore,rod,rodKey,rodSpec,pressureBar,pressureExtend,pressureRetract,wall,od,area,annularArea,mountCode,mountBase,rodEndDelta,closedLength,score:compactScore});
+    candidates.push({bore,rod,rodKey,rodSpec,pressureBar,pressureExtend,pressureRetract,wall,od,area,annularArea,mountCode,mountBase,rodEndDelta,closedLength,score:compactScore,fc,idealBucklingLength,rodNeed,rodBuckling});
    }
   }
  }
@@ -683,7 +684,9 @@ function calculateJackGuide(){
  if(!chosen){
   const minPressureBore=Object.keys(catalog.bores).map(Number).find(b=>designForce/(Math.PI*b*b/4*etaCylinder)*10<=maxWorkingPressureBar);
   const otherFamilies=['ISO 6020-1 (سری متوسط، ۱۶۰ بار)','ISO 6020-3 (سری کامپکت، قطر ۲۵۰ تا ۵۰۰، ۱۶۰ بار)','ISO 6022 (سری ۲۵۰ بار)'];
-  results.innerHTML=`<div class="result-heading"><span class="eyebrow">نتیجه امکان‌سنجی</span><h3>در بانک ابعادی تأییدشده، گزینه سازگار پیدا نشد</h3></div><div class="engineering-notes"><ul><li>${minPressureBore?'حداقل قطر لازم از نظر فشار در محدوده موجود قابل بررسی است، اما ترکیب قطر، شفت، نصب و محدودیت‌های فضای واردشده گزینه‌ای را باقی نگذاشت.':'نیاز فشاری از ظرفیت سری SH با فشار نامی ۱۶۰ bar بیشتر است.'}</li><li>خانواده‌های ${otherFamilies.join('، ')} برای توسعه بعدی شناسایی شده‌اند، اما تا ورود جدول ابعادی و کاتالوگ سازنده، طول نصب دقیق از آن‌ها تولید نمی‌شود.</li><li>محدودیت‌ها را بازبینی کن یا برای فشار بالاتر و ابعاد خارج از بانک فعلی، طراحی اختصاصی با اطلاعات سازنده انجام بده.</li></ul></div>`;return;
+  const rejectionLabels=[['فشار سمت بازشدن',rejections.pressure],['استحکام کمانشی میله',rejections.buckling],['فشار سمت جمع‌شدن',rejections.retractPressure],['محدودیت قطر خارجی',rejections.diameter],['محدودیت طول بسته',rejections.length],['کمبود داده ابعادی',rejections.rodData]].filter(x=>x[1]>0);
+  const rejectionHtml=rejectionLabels.length?'<li>علت‌های رد گزینه‌ها: '+rejectionLabels.map(x=>x[0]+' ('+x[1]+')').join('، ')+'</li>':'';
+  results.innerHTML=`<div class="result-heading"><span class="eyebrow">نتیجه امکان‌سنجی</span><h3>در بانک ابعادی فعلی، گزینه سازگار پیدا نشد</h3></div><div class="engineering-notes"><ul>${rejectionHtml}<li>${minPressureBore?'حداقل قطر لازم از نظر فشار در محدوده موجود قابل بررسی است، اما ترکیب قطر، شفت، نصب و محدودیت‌های فضای واردشده گزینه‌ای را باقی نگذاشت.':'نیاز فشاری از ظرفیت سری SH با فشار نامی ۱۶۰ bar بیشتر است.'}</li><li>خانواده‌های ${otherFamilies.join('، ')} برای توسعه بعدی شناسایی شده‌اند، اما تا ورود جدول ابعادی و کاتالوگ سازنده، طول نصب دقیق از آن‌ها تولید نمی‌شود.</li><li>محدودیت‌ها را بازبینی کن یا برای فشار بالاتر و ابعاد خارج از بانک فعلی، طراحی اختصاصی با اطلاعات سازنده انجام بده.</li></ul></div>`;return;
  }
  const {bore,rod,rodKey,rodSpec,pressureBar,wall,od,closedLength,area,annularArea,mountCode,mountBase,rodEndDelta}=chosen;
  const volExtend=area*stroke/1e6,volRetract=annularArea*stroke/1e6,flowExtend=volExtend/tExt*60,flowRetract=volRetract/tRet*60,designFlow=Math.max(flowExtend,flowRetract),pumpOverall=.85;
@@ -691,10 +694,10 @@ function calculateJackGuide(){
  const pumpPowerHyd=pumpPressureBar*selectedPumpFlow/600,pumpMotorShaft=pumpPowerHyd/pumpOverall,pumpMotorRequired=pumpMotorShaft*1.15,selectedMotorPower=[0.37,.55,.75,1.1,1.5,2.2,3,4,5.5,7.5,11,15,18.5,22,30,37,45,55,75,90,110,132,160,200].find(x=>x>=pumpMotorRequired)||null;
  const items=[['استاندارد و مرجع ابعادی',catalog.standard,''],['قطر داخلی سیلندر (قطر پیستون)',fmt(bore,0),'mm'],['قطر میله پیستون',fmt(rod,0),'mm'],['نوع سر میله',rodKey==='standard'?'استاندارد 0R':'تقویت‌شده 1R',''],['رزوه سر میله',rodSpec.thread,''],['نوع نصب بدنه',mountCode+' ـ '+mountLabels[mountCode],''],['قطر خارجی محاسباتی سیلندر',fmt(od,0),'mm'],['ضخامت اولیه محاسباتی جداره',fmt(wall,0),'mm'],['طول کلی جک در حالت بسته',fmt(closedLength,0),'mm'],['طول کلی جک در حالت باز',fmt(closedLength+stroke,0),'mm'],['حجم روغن لازم برای بازشدن',fmt(volExtend,3),'L'],['حجم روغن لازم برای جمع‌شدن',fmt(volRetract,3),'L']];
  const mountAlternatives=requestedMount==='AUTO'?candidates.filter((x,i,a)=>a.findIndex(y=>y.bore===x.bore&&y.rod===x.rod&&y.mountCode===x.mountCode)===i).slice(0,8):[];
- const fitNotes=[];fitNotes.push(`طول بسته از بُعد نصب ${mountBase} میلی‌متر + کورس ${stroke} میلی‌متر و اختلاف طول انتهای میله ${rodEndDelta} میلی‌متر نسبت به سر میله استاندارد محاسبه شده است.`);if(maxOd===null)fitNotes.push('محدودیت قطر بدنه وارد نشده؛ قطر خارجی از محاسبه اولیه جداره به‌دست آمده و اندازه نهایی لوله باید با نقشه سازنده کنترل شود.');else fitNotes.push(`قطر خارجی محاسباتی ${od} mm از محدودیت ${maxOd} mm بیشتر نیست.`);if(maxLen===null)fitNotes.push('محدودیت طول نصب وارد نشده؛ طول بسته بر اساس ابعاد کاتالوگ مرجع گزارش شده است.');else fitNotes.push(`طول بسته ${closedLength} mm از محدودیت ${maxLen} mm بیشتر نیست.`);
+ const fitNotes=[];fitNotes.push(`طول بسته از بُعد نصب ${mountBase} میلی‌متر + کورس ${stroke} میلی‌متر و اختلاف طول انتهای میله ${rodEndDelta} میلی‌متر نسبت به سر میله استاندارد محاسبه شده است.`);fitNotes.push(`بررسی مقدماتی کمانش با ضریب طول مؤثر FC=${fmt(fc,2)} و طول مؤثر ${fmt(idealBucklingLength,0)} میلی‌متر انجام شده است.`);if(maxOd===null)fitNotes.push('محدودیت قطر بدنه وارد نشده؛ قطر خارجی از محاسبه اولیه جداره به‌دست آمده و اندازه نهایی لوله باید با نقشه سازنده کنترل شود.');else fitNotes.push(`قطر خارجی محاسباتی ${od} mm از محدودیت ${maxOd} mm بیشتر نیست.`);if(maxLen===null)fitNotes.push('محدودیت طول نصب وارد نشده؛ طول بسته بر اساس ابعاد کاتالوگ مرجع گزارش شده است.');else fitNotes.push(`طول بسته ${closedLength} mm از محدودیت ${maxLen} mm بیشتر نیست.`);
  const pumpHtml=`<section class="engineering-notes jack-pump-purchase"><b>مشخصات نهایی برای خرید پمپ و موتور</b><div class="result-grid"><div class="result-item"><span>فشار نامی موردنیاز پمپ</span><strong>${fmt(pumpPressureBar,1)}<small>bar</small></strong></div><div class="result-item"><span>حجم جابه‌جایی پمپ</span><strong>${pumpDisp?fmt(pumpDisp,0):'بیش از ۲۰۰'}<small>سی‌سی بر دور</small></strong></div><div class="result-item"><span>دور کاری پمپ</span><strong>${fmt(pumpRpm,0)}<small>دور بر دقیقه</small></strong></div><div class="result-item"><span>توان نامی پیشنهادی موتور</span><strong>${selectedMotorPower?fmt(selectedMotorPower,2):'نیازمند انتخاب بالاتر'}<small>kW</small></strong></div></div><ul><li>حجم جابه‌جایی از اندازه‌های رایج پمپ انتخاب شده و به زبان رایج فروش، یعنی سی‌سی بر دور، نمایش داده می‌شود.</li><li>فشار پمپ شامل ۱۰٪ حاشیه مقدماتی برای افت مسیر است؛ این مقدار جایگزین محاسبه افت واقعی شیر، فیلتر و لوله نیست.</li><li>توان موتور با راندمان کلی پمپ ۸۵٪ و ۱۵٪ حاشیه انتخاب برآورد شده است؛ توان نامی نهایی باید با منحنی واقعی پمپ و شرایط برق و کارکرد تطبیق داده شود.</li></ul></section>`;
  const alternativesHtml=mountAlternatives.length?`<div class="engineering-notes"><b>چند گزینه جایگزین از همین بانک ابعادی</b><ul>${mountAlternatives.map(x=>`<li>${x.bore} mm ـ ${x.mountCode} (${mountLabels[x.mountCode]}) ـ شفت ${x.rod} mm ـ طول بسته ${fmt(x.closedLength,0)} mm ـ ${x.rodKey==='standard'?'سر میله استاندارد':'سر میله تقویت‌شده'}</li>`).join('')}</ul><p>این‌ها گزینه‌های هندسی‌اند؛ نوع نصب نهایی باید با سازه و مسیر انتقال نیرو تطبیق داده شود.</p></div>`:'';
- results.innerHTML=`<div class="result-heading"><span class="eyebrow">نتیجه طراحی اولیه</span><h3>ابعاد جک و تجهیزات محرک</h3></div><div class="result-grid">${items.map(([label,value,unit])=>`<div class="result-item"><span>${label}</span><strong>${value}${unit?'<small>'+unit+'</small>':''}</strong></div>`).join('')}</div>${pumpHtml}<div class="engineering-notes"><b>بررسی فضای نصب</b><ul>${fitNotes.map(x=>`<li>${x}</li>`).join('')}</ul></div>${alternativesHtml}<div class="engineering-notes"><b>فرض‌ها و محدودیت‌های مهندسی</b><ul><li>ابعاد نصبِ انتخاب‌شده از کاتالوگ سری SH شرکت Stern و برای قطرهای ۴۰ تا ۲۰۰ میلی‌متر ثبت شده‌اند. فشار نامی این سری ۱۶۰ bar است؛ گزینه SHM در کاتالوگ می‌تواند در شرایط مشخص تا ۲۱۰ bar به‌کار رود، اما این نسخه آن را برای طراحی خودکار فعال نمی‌کند.</li><li>انتخاب سر میله استاندارد یا تقویت‌شده بر اساس نیاز محاسباتی کمانش و تنش انجام شده است. طول بسته با اختلاف بُعد انتهای میله نسبت به حالت استاندارد اصلاح شده؛ پیش از ساخت باید اندازه نهایی با نقشه سفارش همان سازنده تطبیق داده شود.</li><li>قطر خارجی و ضخامت جداره از مدل محاسباتی جداره ضخیم، تنش مجاز فرضی فولاد و اضافه ضخامت خوردگی تخمین زده شده‌اند؛ این دو مقدار ابعاد تأییدشده کاتالوگ نیستند. جنس، کیفیت لوله، رزوه، گلویی، درپوش، جوش و اتصالات باید جداگانه بررسی شوند.</li><li>قطر میله با دو گزینه واقعی ثبت‌شده در کاتالوگ برای هر قطر پیستون کنترل شده است؛ محاسبه کمانش همچنان از فرض محافظه‌کارانه طول مؤثر استفاده می‌کند و جایگزین نمودار کمانش سازنده برای نوع نصب و اتصال واقعی نیست.</li><li>در حالت انتخاب خودکار نوع نصب، گزینه‌های کوتاه‌تر و جمع‌وجورتر رتبه بالاتری می‌گیرند؛ این رتبه‌بندی جایگزین بررسی هم‌محوری، بار جانبی، نوع حرکت و طراحی پایه‌های دستگاه نیست.</li><li>پمپ بر اساس بیشترین دبی لازم بین بازشدن و جمع‌شدن، در دور مبنای ۱۴۵۰ rpm و با بازده حجمی فرضی ۹۰٪ انتخاب شده است. پمپ واقعی باید منحنی فشار-دبی، دور مجاز، مکش، گرانروی و فشار پیوسته/لحظه‌ای مناسب داشته باشد.</li><li>اگر بار با چند جک بلند می‌شود، وزن واردشده باید سهم باری باشد که این یک جک تحمل می‌کند؛ تقسیم بار مساوی بین چند جک بدون تحلیل سازه فرض نمی‌شود.</li><li>این نتیجه نقشه ساخت یا تأیید ایمنی نیست؛ پیش از ساخت، تحلیل کامل استحکام، خستگی، مهار بار، اتصالات و استاندارد مربوط لازم است.</li></ul><p>کاتالوگ مرجع: <a href="${catalog.source}" target="_blank" rel="noopener">Stern SH / SHM – ISO 6020-2</a></p></div>`;
+ results.innerHTML=`<div class="result-heading"><span class="eyebrow">نتیجه طراحی اولیه</span><h3>ابعاد جک و تجهیزات محرک</h3></div><div class="result-grid">${items.map(([label,value,unit])=>`<div class="result-item"><span>${label}</span><strong>${value}${unit?'<small>'+unit+'</small>':''}</strong></div>`).join('')}</div>${pumpHtml}<div class="engineering-notes"><b>بررسی فضای نصب</b><ul>${fitNotes.map(x=>`<li>${x}</li>`).join('')}</ul></div>${alternativesHtml}<div class="engineering-notes"><b>فرض‌ها و محدودیت‌های مهندسی</b><ul><li>ابعاد نصبِ انتخاب‌شده از کاتالوگ سری SH شرکت Stern و برای قطرهای ۴۰ تا ۲۰۰ میلی‌متر ثبت شده‌اند. فشار نامی این سری ۱۶۰ bar است؛ گزینه SHM در کاتالوگ می‌تواند در شرایط مشخص تا ۲۱۰ bar به‌کار رود، اما این نسخه آن را برای طراحی خودکار فعال نمی‌کند.</li><li>انتخاب سر میله استاندارد یا تقویت‌شده بر اساس نیاز محاسباتی کمانش و تنش انجام شده است. طول بسته با اختلاف بُعد انتهای میله نسبت به حالت استاندارد اصلاح شده؛ پیش از ساخت باید اندازه نهایی با نقشه سفارش همان سازنده تطبیق داده شود.</li><li>قطر خارجی و ضخامت جداره از مدل محاسباتی جداره ضخیم، تنش مجاز فرضی فولاد و اضافه ضخامت خوردگی تخمین زده شده‌اند؛ این دو مقدار ابعاد تأییدشده کاتالوگ نیستند. جنس، کیفیت لوله، رزوه، گلویی، درپوش، جوش و اتصالات باید جداگانه بررسی شوند.</li><li>قطر میله با دو گزینه واقعی ثبت‌شده در کاتالوگ برای هر قطر پیستون کنترل شده است؛ ضریب طول مؤثر FC متناسب با نوع نصب از جدول Hainzl گرفته شده و نیروی بحرانی با تقریب اویلر برآورد شده است؛ این روش جایگزین نمودار کامل کمانش سازنده نیست.</li><li>در حالت انتخاب خودکار نوع نصب، گزینه‌های کوتاه‌تر و جمع‌وجورتر رتبه بالاتری می‌گیرند؛ این رتبه‌بندی جایگزین بررسی هم‌محوری، بار جانبی، نوع حرکت و طراحی پایه‌های دستگاه نیست.</li><li>پمپ بر اساس بیشترین دبی لازم بین بازشدن و جمع‌شدن، در دور مبنای ۱۴۵۰ rpm و با بازده حجمی فرضی ۹۰٪ انتخاب شده است. پمپ واقعی باید منحنی فشار-دبی، دور مجاز، مکش، گرانروی و فشار پیوسته/لحظه‌ای مناسب داشته باشد.</li><li>اگر بار با چند جک بلند می‌شود، وزن واردشده باید سهم باری باشد که این یک جک تحمل می‌کند؛ تقسیم بار مساوی بین چند جک بدون تحلیل سازه فرض نمی‌شود.</li><li>این نتیجه نقشه ساخت یا تأیید ایمنی نیست؛ پیش از ساخت، تحلیل کامل استحکام، خستگی، مهار بار، اتصالات و استاندارد مربوط لازم است.</li></ul><p>منابع: <a href="${catalog.source}" target="_blank" rel="noopener">Stern SH / SHM</a> و <a href="https://www.hainzl.at/wp-content/uploads/2024/10/Zylinderbroschuere_ISO6020-2.pdf" target="_blank" rel="noopener">Hainzl CD/DK – ISO 6020-2</a></p></div>`;
 }
 function renderHpuComingSoon(){
  activeTool='hpuComingSoon';form.classList.remove('jack-guide-form');
