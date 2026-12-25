@@ -735,7 +735,7 @@ function calculateJackGuide(){
   const boltCount=Number(fd.get('jointBoltCount')),boltArea=Number(fd.get('jointBoltArea')),boltAllowable=Number(fd.get('jointBoltAllowable'));
   const capJoint=String(fd.get('capJointType')||''),glandJoint=String(fd.get('glandJointType')||'');
   const selectedJoints=[['درپوش سمت کور',capJoint,'capThrustMN'],['گلویی سمت میله',glandJoint,'glandThrustMN']].filter(x=>connectionEnabled&&x[1]);
-  const connectionRows=selectedJoints.length?rows.map(x=>'<div class="engineering-notes"><b>بررسی اتصال ـ سناریوی '+fmt(x.targetPressureBar,0)+' bar</b><ul>'+selectedJoints.map(([name,type,key])=>{
+  const connectionRows=selectedJoints.length?rows.map(x=>{return '<div class="engineering-notes"><b>بررسی اتصال ـ سناریوی '+fmt(x.targetPressureBar,0)+' bar</b><ul>'+selectedJoints.map(([name,type,key])=>{
    const thrust=x[key];
    if(type!=='bolted')return '<li>'+name+': بار محوری '+fmt(thrust,2)+' MN؛ نوع اتصال '+({threaded:'رزوه‌ای',welded:'جوشی',integral:'یکپارچه / ماشین‌کاری‌شده'}[type]||type)+' است. ظرفیت اتصال با داده‌های فعلی قابل محاسبه نیست.</li>';
    if(!(Number.isInteger(boltCount)&&boltCount>0&&boltArea>0&&boltAllowable>0))return '<li>'+name+': بار محوری '+fmt(thrust,2)+' MN؛ برای غربالگری پیچ‌ها، تعداد پیچ، سطح مؤثر کششی و تنش مجاز را کامل کن.</li>';
