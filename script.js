@@ -1579,6 +1579,7 @@ BEGIN
        AND NOT SensorConflict AND NOT ManualConflict AND I_JK_A_DR_AQB AND I_JK_B_DR_AQB
        AND NOT I_FRMAN_DSTY_A_BH_JLV AND NOT I_FRMAN_DSTY_A_BH_AQB AND NOT I_FRMAN_DSTY_B_BH_JLV AND NOT I_FRMAN_DSTY_B_BH_AQB
        AND NOT ManualAExtPermit AND NOT ManualARetPermit AND NOT ManualBExtPermit AND NOT ManualBRetPermit AND NOT ManualInhibit
+       AND NOT RunAuto AND StepNo = 0
        AND NOT I_BAZNSHANY_TVQF_V_KHTA AND (I_ANTKHAB_HALT_KHVDKAR = PrevAutoMode) THEN
         RunAuto := TRUE; StepNo := 1; CompletedCycles := 0;
         AExtLeftHome := FALSE; BExtLeftHome := FALSE; BRetLeftFront := FALSE; ARetLeftFront := FALSE;
@@ -1716,7 +1717,8 @@ END_FUNCTION_BLOCK
   {id:'T37',group:'تداخل فرمان',title:'Reset و شروع خودکار هم‌زمان',setup:'دستگاه در حالت خطا/توقف یا آماده‌سازی است.',action:'Reset و شروع خودکار را در یک اسکن فعال کن.',expected:'شروع خودکار رد شود؛ Reset فقط در صورت تحقق تمام شروط ایمنی پذیرفته شود.',pass:'Reset و شروع هم‌زمان باعث حرکت ناخواسته نشوند.'},
   {id:'T38',group:'توقف',title:'توقف و شروع هم‌زمان',setup:'دستگاه آماده یا در حال حرکت است.',action:'ورودی توقف و شروع چرخه را هم‌زمان فعال کن.',expected:'StopLatched=1؛ RunAuto خاموش؛ همه خروجی‌های حرکت خاموش.',pass:'توقف بر شروع اولویت قطعی داشته باشد.'},
   {id:'T39',group:'توالی خودکار',title:'شروع مجدد پس از سه سیکل',setup:'سه سیکل کامل شده و Q1.1 روشن است.',action:'شروع را نگه دار یا بدون رهاکردن دوباره فعال کن.',expected:'سیکل جدید آغاز نشود؛ پس از رهاسازی و لبه جدید شروع، سیکل جدید مجاز باشد.',pass:'شروع مجدد فقط با لبه بالارونده جدید پذیرفته شود.'},
-  {id:'T40',group:'Reset',title:'Reset فقط با لبه جدید',setup:'خطا پاک‌پذیر و همه شروط Reset برقرارند.',action:'Reset را یک بار فعال و برای چند اسکن نگه دار.',expected:'Reset فقط یک بار در لبه بالارونده عمل کند؛ هیچ حرکت خودکاری آغاز نشود.',pass:'سطح ثابت Reset فرمان تکراری یا حرکت تولید نکند.'}
+  {id:'T40',group:'Reset',title:'Reset فقط با لبه جدید',setup:'خطا پاک‌پذیر و همه شروط Reset برقرارند.',action:'Reset را یک بار فعال و برای چند اسکن نگه دار.',expected:'Reset فقط یک بار در لبه بالارونده عمل کند؛ هیچ حرکت خودکاری آغاز نشود.',pass:'سطح ثابت Reset فرمان تکراری یا حرکت تولید نکند.'},
+  {id:'T41',group:'تداخل فرمان',title:'پالس شروع مجدد در میانه سیکل',setup:'چرخه خودکار فعال است و StepNo بین 1 تا 6 قرار دارد.',action:'ورودی شروع را رها کن و دوباره یک لبه بالارونده ایجاد کن.',expected:'StepNo و CycleCount تغییر ناخواسته نکنند؛ توالی جاری ادامه یابد و از اول شروع نشود.',pass:'شروع جدید تا پایان سیکل یا توقف/Reset پذیرفته نشود.'}
  ];
  warnings.push('این بسته شامل '+testCases.length+' سناریوی آزمون دستی است؛ ستون نتیجه واقعی و قبول/رد را پس از اجرای PLCSIM تکمیل کن. برنامه از داخل مرجائو شبیه‌سازی نشده است.');
  const testPlanRows=[['شناسه','گروه','عنوان آزمون','شرایط اولیه','عملیات','خروجی مورد انتظار','معیار قبولی','نتیجه واقعی پس از PLCSIM','قبول/رد'],...testCases.map(t=>[t.id,t.group,t.title,t.setup,t.action,t.expected,t.pass,'',''])];
