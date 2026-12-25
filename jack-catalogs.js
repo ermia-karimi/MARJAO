@@ -101,8 +101,10 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
      if(stroke<minStroke)continue;
      const datum=this.getMountingDatumDistanceMm(boreMm,code,stroke);
      const mountingDimension=this.getMountingDimensionData(boreMm,code,stroke);
+     const pistonRodReferenceDimension=this.getDimensionRowData(boreMm,"PJ",stroke);
+     const bodyAxisReferenceDimension=this.getDimensionRowData(boreMm,"Y",0);
      const bucklingGeometry=this.getBucklingIdealLengthMm(code,stroke);
-     out.push({manufacturer:"HAINZL",series:this.bores[boreMm].series,boreMm,rodMm,rodThread:end?.KK||null,rodEndDimensions:end?{A:end.A,Bf9:end.B,CH:end.CH,KK:end.KK}:null,mountCode:code,mountingCode:mounting.code,fc:mounting.fc,extendPressureBar:extendBar,retractPressureBar:retractBar,requiredPressureBar:requiredBar,requiredForceDaN:requiredForceDaN,ratedPushForce160BarDaN:rated.push,ratedPullForce160BarDaN:rated.pull,usablePushForceDaN:usablePushDaN,usablePullForceDaN:usablePullDaN,forceUtilization:Math.max(requiredForceDaN/usablePushDaN,requiredForceDaN/usablePullDaN),minStrokeMm:minStroke,bucklingFactor:mounting.fc,bucklingIdealLengthMm:bucklingGeometry?.idealLengthMm??null,bucklingForceRequiredDaN:requiredForceDaN,bucklingCurveLimitDaN:null,mountingReference:datum,mountingDimension,dimensionAvailability:this.dimensionAvailability,overallClosedLengthAvailable:false,bucklingStatus:"not_digitized",status:"manufacturer_force_and_catalog_geometry_candidate_only"});
+     out.push({manufacturer:"HAINZL",series:this.bores[boreMm].series,boreMm,rodMm,rodThread:end?.KK||null,rodEndDimensions:end?{A:end.A,Bf9:end.B,CH:end.CH,KK:end.KK}:null,mountCode:code,mountingCode:mounting.code,fc:mounting.fc,extendPressureBar:extendBar,retractPressureBar:retractBar,requiredPressureBar:requiredBar,requiredForceDaN:requiredForceDaN,ratedPushForce160BarDaN:rated.push,ratedPullForce160BarDaN:rated.pull,usablePushForceDaN:usablePushDaN,usablePullForceDaN:usablePullDaN,forceUtilization:Math.max(requiredForceDaN/usablePushDaN,requiredForceDaN/usablePullDaN),minStrokeMm:minStroke,bucklingFactor:mounting.fc,bucklingIdealLengthMm:bucklingGeometry?.idealLengthMm??null,bucklingForceRequiredDaN:requiredForceDaN,bucklingCurveLimitDaN:null,mountingReference:datum,mountingDimension,pistonRodReferenceDimension,bodyAxisReferenceDimension,closedLength:null,dimensionAvailability:this.dimensionAvailability,overallClosedLengthAvailable:false,bucklingStatus:"not_digitized",status:"manufacturer_force_and_catalog_geometry_candidate_only"});
     }
    }
   }
@@ -145,6 +147,16 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   if(!Number.isFinite(rod)||rod<=0||!Number.isFinite(force)||force<=0)return {status:"invalid_input",reason:"invalid_rod_or_force",...geometry};
   const check=this.verifyBuckling(rod,geometry.idealLengthMm,force);
   return {...geometry,...check,rodDiameterMm:rod,actualPushingForceDaN:force,manufacturer:"HAINZL",standard:"ISO 6020-2",safetyNote:check.status==="not_digitized"?"Manufacturer chart data is not digitized; no pass/fail conclusion is permitted.":check.status==="outside_chart_range"?"Operating point is outside the digitized manufacturer chart range; no extrapolation is permitted.":"Compare only against the digitized HAINZL manufacturer chart."};
+ },
+ getDimensionRowData(boreMm,row,strokeMm=0){
+  const boreIndex=this.dimensions.boreMm.indexOf(Number(boreMm));
+  if(boreIndex<0||!this.dimensions.rows[row]||!Number.isFinite(Number(strokeMm))||Number(strokeMm)<0)return null;
+  const raw=this.dimensions.rows[row][boreIndex];
+  if(raw===undefined||raw===null)return null;
+  const text=String(raw),match=text.match(/^(\\d+(?:\\.\\d+)?)([+]{1,2})?(?:\\s*\\(\\*\\))?$/);
+  const baseMm=match?Number(match[1]):null;
+  const strokeMultiplier=match?(match[2]==='++'?2:match[2]==='+'?1:0):null;
+  return {row,rawValue:text,baseMm,strokeMultiplier,strokeContributionMm:strokeMultiplier===null||strokeMultiplier===0?0:Number(strokeMm)*strokeMultiplier,valueMm:baseMm===null?null:baseMm+Number(strokeMm)*strokeMultiplier,nonIsoMarked:/\\(\\*\\)/.test(text),source:this.source};
  },
  getMountingDimensionData(boreMm,mountCode,strokeMm=0){
   const boreIndex=this.dimensions.boreMm.indexOf(Number(boreMm));
