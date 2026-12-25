@@ -946,3 +946,30 @@ html{scrollbar-color:#D9A665 #101F2B;scrollbar-width:thin}
 .stage-conditions{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;grid-column:1/-1}
 .stage-conditions label{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #e5e2da;border-radius:9px;background:#fff;font-size:12px;font-weight:600}
 @media(max-width:640px){.stage-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.rule-inputs label{align-items:flex-start}}
+
+/* Heavy custom jack results: full-width responsive scenario cards */
+.calculator-layout:has(.jack-guide-form){grid-template-columns:minmax(0,1fr)!important;gap:16px}
+.calc-form.jack-guide-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;width:100%;padding:clamp(14px,2vw,24px)}
+.calc-form.jack-guide-form .circuit-builder-intro,.calc-form.jack-guide-form .engineering-notes,.calc-form.jack-guide-form .field-help,.calc-form.jack-guide-form .calc-submit{grid-column:1/-1}
+.calc-form.jack-guide-form .calc-field{min-width:0}
+.calc-results{min-width:0;width:100%}
+.jack-scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.jack-scenario-card{min-width:0;border:1px solid #ded8cd;border-radius:13px;padding:14px;background:#fff;break-inside:avoid}
+.jack-scenario-card header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e8e3d9}
+.jack-scenario-card header b{font-size:14px;color:#805b2b}
+.jack-scenario-card header span{font-size:12px;font-weight:700}
+.jack-scenario-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jack-scenario-grid>div{min-width:0;padding:9px;border-radius:8px;background:#f7f5ef;display:flex;flex-direction:column;gap:5px}
+.jack-scenario-grid span{font-size:11px;line-height:1.6;color:#68736f}
+.jack-scenario-grid strong{font-size:13px;overflow-wrap:anywhere;direction:rtl}
+@media(max-width:720px){.calc-form.jack-guide-form,.jack-scenarios{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.jack-scenario-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Optional cylinder joint assessment */
+.jack-optional-section{grid-column:1/-1;margin:8px 0 16px;padding:14px 16px;border:1px solid var(--line,#d9e0e5);border-radius:14px;background:var(--surface-soft,#f7f8f8)}
+.jack-optional-section>summary{cursor:pointer;font-weight:700;color:var(--text,#20313d);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.jack-optional-section>summary::-webkit-details-marker{display:none}
+.jack-optional-section>summary:after{content:'＋';font-size:1.15em;color:var(--accent,#c28d50)}
+.jack-optional-section[open]>summary:after{content:'−'}
+.jack-optional-section .calc-field{margin-top:12px}
