@@ -45,6 +45,22 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   MX1:{code:"Q",fc:0.7,label:"Front and rear extended tie-rods"},MX3:{code:"R",fc:0.7,label:"Front extended tie-rods"},
   MX2:{code:"S",fc:1.5,label:"Rear extended tie-rods"},MX6:{code:"T",fc:1.5,label:"Rear threaded holes"}
  },
+ mountingLengthReferences:{
+  MX5:{code:"X",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Front threaded holes; longitudinal reference ZJ."},
+  ME5:{code:"A",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Front flange; longitudinal reference ZJ."},
+  ME6:{code:"B",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear flange; longitudinal reference ZJ."},
+  MS2:{code:"E",row:"SS",strokeSuffix:"+",strokeMultiplier:1,description:"Feet; longitudinal reference SS."},
+  MP5:{code:"D",row:"XO",strokeSuffix:"+",strokeMultiplier:1,description:"Ball-jointed eye; longitudinal reference XO."},
+  MP3:{code:"C",row:"XC",strokeSuffix:"+",strokeMultiplier:1,description:"Male clevis; longitudinal reference XC."},
+  MP1:{code:"M",row:"XC",strokeSuffix:"+",strokeMultiplier:1,description:"Female clevis; longitudinal reference XC."},
+  MT1:{code:"G",row:"ZG",strokeSuffix:"+",strokeMultiplier:1,description:"Front trunnions; longitudinal reference ZG."},
+  MT4:{code:"H",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Intermediate trunnions; longitudinal reference ZJ."},
+  MT2:{code:"L",row:"ZL",strokeSuffix:"+",strokeMultiplier:1,description:"Rear trunnions; longitudinal reference ZL."},
+  MX1:{code:"Q",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Front and rear extended tie-rods; longitudinal reference ZJ."},
+  MX3:{code:"R",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Front extended tie-rods; longitudinal reference ZJ."},
+  MX2:{code:"S",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear extended tie-rods; longitudinal reference ZJ."},
+  MX6:{code:"T",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear threaded holes; longitudinal reference ZJ."}
+ },
  dimensions:{
   boreMm:[25,32,40,50,63,80,100,125,160,200],
   rows:{
@@ -82,7 +98,7 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
    ZL:["114+","128+","153+","159+","168+","190+","203+","254+","270+","324+"],ZM:["139++","163++","188++","200++","216++","241++","260++","289++","302++","356++"],
    ZP:["139++","163++","188++","200++","216++","241++","248++","289++","302++","356++"]
   },
-  notes:["(*) Dimension differs from ISO 6020-2.","(**) RD is unified for the larger standard rod; smaller RD is available on request.","+ means add stroke; ++ means add twice the stroke.","Some rows contain multiple variants and must be resolved using the mounting drawing."]
+  notes:["(*) Dimension differs from ISO 6020-2.","(**) RD is unified for the larger standard rod; smaller RD is available on request.","+ means add stroke; ++ means add twice the stroke.","Mounting-specific longitudinal reference rows are mapped in mountingLengthReferences. These references are not interchangeable with overall closed length: their start/end datums differ by mounting type. Full closed-length conversion remains disabled until each datum is normalized against the machine mounting points."]
  },
  buckling:{
   method:"Manufacturer chart: LI = FC × (stroke + spacer + rod extension); compare pushing force and rod diameter with the chart.",
