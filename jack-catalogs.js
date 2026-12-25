@@ -98,8 +98,8 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
      if(!mounting)continue;
      const minStroke=this.bores[boreMm].minStroke?.[code]??this.bores[boreMm].minStroke?.general??0;
      if(stroke<minStroke)continue;
-     const datum=this.getMountingDatumDistanceMm(boreMm,code,stroke);
-     out.push({manufacturer:"HAINZL",series:this.bores[boreMm].series,boreMm,rodMm,rodThread:end?.KK||null,mountCode:code,mountingCode:mounting.code,fc:mounting.fc,extendPressureBar:extendBar,retractPressureBar:retractBar,requiredPressureBar:requiredBar,requiredForceDaN:requiredForceDaN,ratedPushForce160BarDaN:rated.push,ratedPullForce160BarDaN:rated.pull,usablePushForceDaN:usablePushDaN,usablePullForceDaN:usablePullDaN,forceUtilization:Math.max(requiredForceDaN/usablePushDaN,requiredForceDaN/usablePullDaN),minStrokeMm:minStroke,mountingReference:datum,overallClosedLengthAvailable:false,bucklingStatus:"not_digitized",status:"manufacturer_force_and_catalog_geometry_candidate_only"});
+     const datum=this.getMountingDatumDistanceMm(boreMm,code,stroke);\n     const mountingDimension=this.getMountingDimensionData(boreMm,code,stroke);
+     out.push({manufacturer:"HAINZL",series:this.bores[boreMm].series,boreMm,rodMm,rodThread:end?.KK||null,mountCode:code,mountingCode:mounting.code,fc:mounting.fc,extendPressureBar:extendBar,retractPressureBar:retractBar,requiredPressureBar:requiredBar,requiredForceDaN:requiredForceDaN,ratedPushForce160BarDaN:rated.push,ratedPullForce160BarDaN:rated.pull,usablePushForceDaN:usablePushDaN,usablePullForceDaN:usablePullDaN,forceUtilization:Math.max(requiredForceDaN/usablePushDaN,requiredForceDaN/usablePullDaN),minStrokeMm:minStroke,mountingReference:datum,mountingDimension,overallClosedLengthAvailable:false,bucklingStatus:"not_digitized",status:"manufacturer_force_and_catalog_geometry_candidate_only"});
     }
    }
   }
@@ -142,6 +142,17 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   if(!Number.isFinite(rod)||rod<=0||!Number.isFinite(force)||force<=0)return {status:"invalid_input",reason:"invalid_rod_or_force",...geometry};
   const check=this.verifyBuckling(rod,geometry.idealLengthMm,force);
   return {...geometry,...check,rodDiameterMm:rod,actualPushingForceDaN:force,manufacturer:"HAINZL",standard:"ISO 6020-2",safetyNote:check.status==="not_digitized"?"Manufacturer chart data is not digitized; no pass/fail conclusion is permitted.":check.status==="outside_chart_range"?"Operating point is outside the digitized manufacturer chart range; no extrapolation is permitted.":"Compare only against the digitized HAINZL manufacturer chart."};
+ },
+ getMountingDimensionData(boreMm,mountCode,strokeMm=0){
+  const boreIndex=this.dimensions.boreMm.indexOf(Number(boreMm));
+  const ref=this.mountingLengthReferences[mountCode];
+  if(boreIndex<0||!ref||!Number.isFinite(Number(strokeMm))||Number(strokeMm)<0)return null;
+  const raw=this.dimensions.rows[ref.row]?.[boreIndex];
+  if(raw===undefined||raw===null)return null;
+  const text=String(raw),match=text.match(/^(\\d+(?:\\.\\d+)?)(\\+{1,2})$/);
+  const baseMm=match?Number(match[1]):null;
+  const strokeMultiplier=match?(match[2]==='++'?2:1):null;
+  return {manufacturer:this.manufacturer,series:this.series[boreMm<=100?'25-100':'125-200'],boreMm:Number(boreMm),mountCode,row:ref.row,rawValue:text,baseMm,strokeMultiplier,strokeContributionMm:strokeMultiplier===null?null:Number(strokeMm)*strokeMultiplier,referenceValueMm:baseMm===null?null:baseMm+Number(strokeMm)*strokeMultiplier,dimensionType:'mounting_reference_only',notOverallClosedLength:true,source:this.source};
  },
  getMountingDatumDistanceMm(boreMm,mountCode,strokeMm){
   const boreIndex=this.dimensions.boreMm.indexOf(Number(boreMm));
