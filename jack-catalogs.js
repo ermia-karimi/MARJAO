@@ -22,6 +22,18 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   160:{series:"DK",rods:[70,90,110],minStroke:{general:0,MT4:65}},
   200:{series:"DK",rods:[90,110,140],minStroke:{general:0,MT4:75}}
  },
+ ratedForcesAt160BarDaN:{
+  25:{12:{push:785,pull:604},18:{push:785,pull:378}},
+  32:{14:{push:1287,pull:1040},18:{push:1287,pull:880},22:{push:1287,pull:679}},
+  40:{18:{push:2011,pull:1603},22:{push:2011,pull:1402},28:{push:2011,pull:1025}},
+  50:{22:{push:3142,pull:2533},28:{push:3142,pull:2156},36:{push:3142,pull:1513}},
+  63:{28:{push:4988,pull:4002},36:{push:4988,pull:3359},45:{push:4988,pull:2443}},
+  80:{36:{push:8042,pull:6414},45:{push:8042,pull:5498},56:{push:8042,pull:4102}},
+  100:{45:{push:12566,pull:10022},56:{push:12566,pull:8626},70:{push:12566,pull:6409}},
+  125:{56:{push:19635,pull:15694},70:{push:19635,pull:13477},90:{push:19635,pull:9456}},
+  160:{70:{push:32170,pull:26012},90:{push:32170,pull:21991},110:{push:32170,pull:16965}},
+  200:{90:{push:50265,pull:40087},110:{push:50265,pull:35060},140:{push:50265,pull:25635}}
+ },
  rodEndDimensions:{
   12:{A:14,B:24,CH:10,KK:"M10x1.25",KF:"M8x1",M:11,N:6.5,O:5,P:10},
   14:{A:16,B:26,CH:10,KK:"M12x1.25",KF:"M10x1.25",M:13,N:8,O:6,P:12},
@@ -63,9 +75,9 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
  },
  getHydraulicSizingCandidates({designForceN,strokeMm,mountCode="AUTO",maxPressureBar=160,efficiency=0.9,maxResults=12}){
   const force=Number(designForceN),stroke=Number(strokeMm),eta=Number(efficiency),pMax=Number(maxPressureBar);
-  if(!Number.isFinite(force)||force<=0||!Number.isFinite(stroke)||stroke<=0||!Number.isFinite(eta)||eta<=0||eta>1||!Number.isFinite(pMax)||pMax<=0)return [];
+  if(!Number.isFinite(force)||force<=0||!Number.isFinite(stroke)||stroke<=0||!Number.isFinite(eta)||eta<=0||eta>1||!Number.isFinite(pMax)||pMax<=0||pMax>160)return [];
   const mounts=mountCode==="AUTO"?Object.keys(this.mountings):[mountCode];
-  const out=[];
+  const requiredForceDaN=force/10,out=[];
   for(const boreMm of this.dimensions.boreMm){
    const areaMm2=Math.PI*boreMm*boreMm/4;
    const extendBar=force/(areaMm2*eta)*10;
@@ -76,6 +88,10 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
     const retractBar=force/(annularAreaMm2*eta)*10;
     const requiredBar=Math.max(extendBar,retractBar);
     if(requiredBar>pMax)continue;
+    const rated=this.ratedForcesAt160BarDaN?.[boreMm]?.[rodMm];
+    if(!rated)continue;
+    const usablePushDaN=rated.push*eta,usablePullDaN=rated.pull*eta;
+    if(requiredForceDaN>usablePushDaN||requiredForceDaN>usablePullDaN)continue;
     const end=this.rodEndDimensions[rodMm];
     for(const code of mounts){
      const mounting=this.mountings[code];
@@ -83,7 +99,7 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
      const minStroke=this.bores[boreMm].minStroke?.[code]??this.bores[boreMm].minStroke?.general??0;
      if(stroke<minStroke)continue;
      const datum=this.getMountingDatumDistanceMm(boreMm,code,stroke);
-     out.push({manufacturer:"HAINZL",series:this.bores[boreMm].series,boreMm,rodMm,rodThread:end?.KK||null,mountCode:code,mountingCode:mounting.code,fc:mounting.fc,extendPressureBar:extendBar,retractPressureBar:retractBar,requiredPressureBar:requiredBar,minStrokeMm:minStroke,mountingReference:datum,overallClosedLengthAvailable:false,bucklingStatus:"not_digitized",status:"hydraulic_and_catalog_geometry_candidate_only"});
+     out.push({manufacturer:"HAINZL",series:this.bores[boreMm].series,boreMm,rodMm,rodThread:end?.KK||null,mountCode:code,mountingCode:mounting.code,fc:mounting.fc,extendPressureBar:extendBar,retractPressureBar:retractBar,requiredPressureBar:requiredBar,requiredForceDaN:requiredForceDaN,ratedPushForce160BarDaN:rated.push,ratedPullForce160BarDaN:rated.pull,usablePushForceDaN:usablePushDaN,usablePullForceDaN:usablePullDaN,forceUtilization:Math.max(requiredForceDaN/usablePushDaN,requiredForceDaN/usablePullDaN),minStrokeMm:minStroke,mountingReference:datum,overallClosedLengthAvailable:false,bucklingStatus:"not_digitized",status:"manufacturer_force_and_catalog_geometry_candidate_only"});
     }
    }
   }
