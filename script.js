@@ -1446,7 +1446,7 @@ function generateComprehensivePlcTest(){
  ['Q_FRMAN_JK_A_BH_JLV','فرمان جک A به جلو','Q0.0'],['Q_FRMAN_JK_A_BH_AQB','فرمان جک A به عقب','Q0.1'],['Q_FRMAN_JK_B_BH_JLV','فرمان جک B به جلو','Q0.2'],['Q_FRMAN_JK_B_BH_AQB','فرمان جک B به عقب','Q0.3'],['Q_MVTVR_PMP','موتور پمپ','Q0.4'],['Q_CHRAGH_AMADH','چراغ آماده','Q0.5'],['Q_CHRAGH_DR_HAL_KAR','چراغ در حال کار','Q0.6'],['Q_CHRAGH_KHTA','چراغ خطا','Q0.7'],['Q_AZHYR_KHTA','آژیر خطا','Q1.0'],['Q_PAYAN_SHMARSH','پایان شمارش','Q1.1'],['Q_NSHANGR_MRHLH_AMADH','نشانگر مرحله آماده','Q1.2'],['Q_T_YYD_RSYDN_A_BH_JLV','تأیید رسیدن A به جلو','Q1.3'],['Q_T_YYD_RSYDN_B_BH_JLV','تأیید رسیدن B به جلو','Q1.4'],['Q_T_YYD_RSYDN_B_BH_AQB','تأیید رسیدن B به عقب','Q1.5'],['Q_T_YYD_RSYDN_A_BH_AQB','تأیید رسیدن A به عقب','Q1.6']
  ];
  const map=`جدول تگ‌ها\n(آدرس‌ها پیشنهادی‌اند؛ پیش از اتصال با آدرس واقعی کارت‌های CPU تطبیق بده.)\nورودی‌ها:\n${inputs.map(x=>`${x[0]} | ${x[1]} | %${x[2]} | BOOL`).join('\n')}\n\nخروجی‌ها:\n${outputs.map(x=>`${x[0]} | ${x[1]} | %${x[2]} | BOOL`).join('\n')}\n\nوضعیت‌های نرم‌افزاری: StatusFault، StatusStopped، ActiveStep، CycleCount.\n`;
- const code=`// MARJAO | آزمون اختصاصی و بازبینی‌شده مدار دو جک | Siemens SCL
+ let code=`// MARJAO | Siemens TIA Portal V17+ | آزمون اختصاصی و بازبینی‌شده مدار دو جک | SCL
 // آزمون شبیه‌سازی است؛ برای ماشین واقعی یا مدار ایمنی استفاده نشود.
 FUNCTION_BLOCK "FB_MARJAO_COMPREHENSIVE_TEST"
 { S7_Optimized_Access := 'TRUE' }
@@ -1471,12 +1471,12 @@ VAR
     RunAuto : BOOL := FALSE;
     StepNo : INT := 0;
     CompletedCycles : INT := 0;
-    MoveAExtTimeout : TON;
-    MoveBExtTimeout : TON;
-    MoveBRetTimeout : TON;
-    MoveARetTimeout : TON;
-    DwellA : TON;
-    DwellB : TON;
+    MoveAExtTimeout : TON_TIME;
+    MoveBExtTimeout : TON_TIME;
+    MoveBRetTimeout : TON_TIME;
+    MoveARetTimeout : TON_TIME;
+    DwellA : TON_TIME;
+    DwellB : TON_TIME;
     ManualAExt : BOOL;
     ManualARet : BOOL;
     ManualBExt : BOOL;
@@ -1667,6 +1667,8 @@ BEGIN
     PrevAutoMode := I_ANTKHAB_HALT_KHVDKAR;
 END_FUNCTION_BLOCK
 `;
+ const localNames=[...code.matchAll(/^\\s*([A-Za-z][A-Za-z0-9_]*)\\s*:/gm)].map(m=>m[1]);
+ code=plcPrefixLocalSclIdentifiers(code,localNames);
  const warnings=[
  'این آزمون از قالب اختصاصی و ثابت برای سناریوی دو جک استفاده می‌کند؛ بنابراین به‌تنهایی صحت تمام امکانات عمومی فرم‌ساز PLC را اثبات نمی‌کند.',
  'منطق آزمون: سه سیکل کامل A+، مکث ۱ ثانیه، B+، مکث ۲ ثانیه، B- و A-.',
