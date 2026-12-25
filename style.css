@@ -964,3 +964,12 @@ html{scrollbar-color:#D9A665 #101F2B;scrollbar-width:thin}
 .jack-scenario-grid strong{font-size:13px;overflow-wrap:anywhere;direction:rtl}
 @media(max-width:720px){.calc-form.jack-guide-form,.jack-scenarios{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:460px){.jack-scenario-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Optional cylinder joint assessment */
+.jack-optional-section{grid-column:1/-1;margin:8px 0 16px;padding:14px 16px;border:1px solid var(--line,#d9e0e5);border-radius:14px;background:var(--surface-soft,#f7f8f8)}
+.jack-optional-section>summary{cursor:pointer;font-weight:700;color:var(--text,#20313d);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.jack-optional-section>summary::-webkit-details-marker{display:none}
+.jack-optional-section>summary:after{content:'＋';font-size:1.15em;color:var(--accent,#c28d50)}
+.jack-optional-section[open]>summary:after{content:'−'}
+.jack-optional-section .calc-field{margin-top:12px}
