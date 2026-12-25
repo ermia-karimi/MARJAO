@@ -1667,7 +1667,7 @@ BEGIN
     PrevAutoMode := I_ANTKHAB_HALT_KHVDKAR;
 END_FUNCTION_BLOCK
 `;
- const localNames=[...code.matchAll(/^\\s*([A-Za-z][A-Za-z0-9_]*)\\s*:/gm)].map(m=>m[1]);
+ const localNames=[...code.matchAll(/^\s*([A-Za-z][A-Za-z0-9_]*)\s*:/gm)].map(m=>m[1]);
  code=plcPrefixLocalSclIdentifiers(code,localNames);
  const warnings=[
  'این آزمون از قالب اختصاصی و ثابت برای سناریوی دو جک استفاده می‌کند؛ بنابراین به‌تنهایی صحت تمام امکانات عمومی فرم‌ساز PLC را اثبات نمی‌کند.',
