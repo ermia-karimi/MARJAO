@@ -61,6 +61,29 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   MX2:{code:"S",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear extended tie-rods; longitudinal reference ZJ."},
   MX6:{code:"T",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear threaded holes; longitudinal reference ZJ."}
  },
+ getBucklingLimitDaN(rodDiameterMm,idealLengthMm){
+  const rod=Number(rodDiameterMm),length=Number(idealLengthMm);
+  const points=this.buckling?.curves?.[rod];
+  if(!Array.isArray(points)||points.length<2||!Number.isFinite(length)||length<=0)return null;
+  const sorted=points.slice().sort((a,b)=>a.idealLengthMm-b.idealLengthMm);
+  if(length<sorted[0].idealLengthMm||length>sorted[sorted.length-1].idealLengthMm)return null;
+  for(let i=1;i<sorted.length;i++){
+   const a=sorted[i-1],b=sorted[i];
+   if(length<=b.idealLengthMm){
+    const t=(Math.log(length)-Math.log(a.idealLengthMm))/(Math.log(b.idealLengthMm)-Math.log(a.idealLengthMm));
+    const force=Math.exp(Math.log(a.maxPushingForceDaN)+t*(Math.log(b.maxPushingForceDaN)-Math.log(a.maxPushingForceDaN)));
+    return {rodDiameterMm:rod,idealLengthMm:length,maxPushingForceDaN:force,method:"log-log interpolation",source:"HAINZL rod selection chart"};
+   }
+  }
+  return null;
+ },
+ verifyBuckling(rodDiameterMm,idealLengthMm,actualPushingForceDaN){
+  const actual=Number(actualPushingForceDaN);
+  if(!Number.isFinite(actual)||actual<0)return {status:"invalid_input"};
+  const limit=this.getBucklingLimitDaN(rodDiameterMm,idealLengthMm);
+  if(!limit)return {status:this.buckling?.chartDigitized?"outside_chart_range":"not_digitized",limitDaN:null,actualPushingForceDaN:actual};
+  return {status:actual<=limit.maxPushingForceDaN?"pass":"fail",limitDaN:limit.maxPushingForceDaN,actualPushingForceDaN:actual,utilization:limit.maxPushingForceDaN>0?actual/limit.maxPushingForceDaN:null,rodDiameterMm:Number(rodDiameterMm),idealLengthMm:Number(idealLengthMm),method:limit.method,source:limit.source};
+ },
  getBucklingIdealLengthMm(mountCode,strokeMm,spacerMm=0,rodExtensionMm=0){
   const fc=this.buckling?.fcByMounting?.[mountCode];
   const stroke=Number(strokeMm),spacer=Number(spacerMm),extension=Number(rodExtensionMm);
@@ -121,7 +144,7 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
  buckling:{
   method:"Manufacturer chart: LI = FC × (stroke + spacer + rod extension); compare pushing force and rod diameter with the chart.",
   fcByMounting:{MX5:0.7,ME5:0.7,MX3:0.7,MX1:0.7,ME6:1.5,MX2:1.5,MX6:1.5,MT1:1,MP3:2,MP5:2,MT2:2,MP1:2,MS2:0.7,MT4:1.5},
-  chartAvailable:true,chartDigitized:false,idealLengthHelperAvailable:true,
+  chartAvailable:true,chartDigitized:false,idealLengthHelperAvailable:true,curves:{},curveDataStatus:"awaiting calibrated extraction",axis:{x:{name:"maxPushingForceDaN",unit:"daN",min:100,max:100000,scale:"log10"},y:{name:"idealLengthMm",unit:"mm",min:100,max:10000,scale:"log10"}},interpolation:"log-log; no extrapolation outside digitized data range",
   note:"The buckling chart is graphical and has not yet been digitized; do not treat an Euler approximation as an exact transcription."
  }
 };
