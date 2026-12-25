@@ -61,6 +61,17 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   MX2:{code:"S",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear extended tie-rods; longitudinal reference ZJ."},
   MX6:{code:"T",row:"ZJ",strokeSuffix:"+",strokeMultiplier:1,description:"Rear threaded holes; longitudinal reference ZJ."}
  },
+ getMountingDatumDistanceMm(boreMm,mountCode,strokeMm){
+  const boreIndex=this.dimensions.boreMm.indexOf(Number(boreMm));
+  const ref=this.mountingLengthReferences[mountCode];
+  if(boreIndex<0||!ref||!(Number(strokeMm)>=0))return null;
+  const raw=this.dimensions.rows[ref.row]?.[boreIndex];
+  if(typeof raw!=="string")return null;
+  const match=raw.match(/^(\\d+(?:\\.\\d+)?)\\+$/);
+  if(!match)return null;
+  const baseMm=Number(match[1]),strokeContributionMm=Number(strokeMm)*ref.strokeMultiplier;
+  return {mountCode,row:ref.row,baseMm,strokeContributionMm,valueMm:baseMm+strokeContributionMm,source:"HAINZL ISO 6020/2 mounting drawing",dimensionType:"manufacturer mounting-reference dimension"};
+ },
  dimensions:{
   boreMm:[25,32,40,50,63,80,100,125,160,200],
   rows:{
