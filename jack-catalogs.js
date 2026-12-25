@@ -153,10 +153,10 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   if(boreIndex<0||!this.dimensions.rows[row]||!Number.isFinite(Number(strokeMm))||Number(strokeMm)<0)return null;
   const raw=this.dimensions.rows[row][boreIndex];
   if(raw===undefined||raw===null)return null;
-  const text=String(raw),match=text.match(/^(\\d+(?:\\.\\d+)?)([+]{1,2})?(?:\\s*\\(\\*\\))?$/);
+  const text=String(raw),match=text.match(/^(\d+(?:\.\d+)?)([+]{1,2})?(?:\s*\(\*\))?$/);
   const baseMm=match?Number(match[1]):null;
   const strokeMultiplier=match?(match[2]==='++'?2:match[2]==='+'?1:0):null;
-  return {row,rawValue:text,baseMm,strokeMultiplier,strokeContributionMm:strokeMultiplier===null||strokeMultiplier===0?0:Number(strokeMm)*strokeMultiplier,valueMm:baseMm===null?null:baseMm+Number(strokeMm)*strokeMultiplier,nonIsoMarked:/\\(\\*\\)/.test(text),source:this.source};
+  return {row,rawValue:text,baseMm,strokeMultiplier,strokeContributionMm:strokeMultiplier===null||strokeMultiplier===0?0:Number(strokeMm)*strokeMultiplier,valueMm:baseMm===null?null:baseMm+Number(strokeMm)*strokeMultiplier,nonIsoMarked:/\(\*\)/.test(text),source:this.source};
  },
  getMountingDimensionData(boreMm,mountCode,strokeMm=0){
   const boreIndex=this.dimensions.boreMm.indexOf(Number(boreMm));
