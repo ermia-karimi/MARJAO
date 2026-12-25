@@ -75,7 +75,7 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
  },
  getHydraulicSizingCandidates({designForceN,strokeMm,mountCode="AUTO",maxPressureBar=160,efficiency=0.9,maxResults=12}){
   const force=Number(designForceN),stroke=Number(strokeMm),eta=Number(efficiency),pMax=Number(maxPressureBar);
-  if(!Number.isFinite(force)||force<=0||!Number.isFinite(stroke)||stroke<=0||!Number.isFinite(eta)||eta<=0||eta>1||!Number.isFinite(pMax)||pMax<=0||pMax>160)return [];
+  if(!Number.isFinite(force)||force<=0||!Number.isFinite(stroke)||stroke<=0||stroke>this.maximumStrokeMm||!Number.isFinite(eta)||eta<=0||eta>1||!Number.isFinite(pMax)||pMax<=0||pMax>160)return [];
   const mounts=mountCode==="AUTO"?Object.keys(this.mountings):[mountCode];
   const requiredForceDaN=force/10,out=[];
   for(const boreMm of this.dimensions.boreMm){
