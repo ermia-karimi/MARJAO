@@ -1904,7 +1904,7 @@ ${timers.filter(t=>t.type==='TP').map(t=>`    PrevTPInput_${t.i+1} := ${getInput
    ...(stages.length?['Network توالی — از StepNo و CASE/مرحله‌های داخلی استفاده کن؛ تایمر هر مرحله فقط هنگام فعال‌بودن همان مرحله کار کند. پایان زمان بدون رسیدن شرط انتقال باید SeqFault را Set و تمام فرمان‌های حرکتی را Reset کند.']:[]),
    ...[...motorGroups].map(([group,pair])=>{const f=pair.find(x=>x.role==='forward'),r=pair.find(x=>x.role==='reverse');return `Network اینترلاک موتور ${group} — فرمان مستقیم ${f.name} و معکوس ${r.name} هرگز هم‌زمان مجاز نیستند؛ در تعارض هر دو را خاموش و SeqFault را ثبت کن. اینترلاک مکانیکی/الکتریکی مستقل نیز لازم است.`;}),
    'Network نهایی — اگر StopLatched یا SeqFault فعال است، تمام Cmd_*ها را خاموش کن.',
-   ...outputs.map(o=>`Network خروجی ${outTag(o)} — فقط یک کویل نهایی: ${outTag(o)} = Cmd_*${outTag(o)}؛ این Q را در هیچ شبکه دیگری ننویس.`),
+   ...outputs.map(o=>`Network خروجی ${outTag(o)} — فقط یک کویل نهایی: ${outTag(o)} = ${cmdTag(o)}؛ این Q را در هیچ شبکه دیگری ننویس.`),
    'Network ایمنی — توقف اضطراری، حفاظ و حفاظت افراد باید در مدار Safety مستقل و متناسب با ارزیابی ریسک پیاده‌سازی شوند؛ منطق عادی PLC جایگزین Safety نیست.',
    'پس از ساخت شبکه‌ها، همه حالت‌های دستی/خودکار، توقف، Reset، تایمر، شمارنده، توالی و تعارض جهت را در PLCSIM تست کن.'
   ];
