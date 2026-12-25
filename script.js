@@ -1524,18 +1524,24 @@ BEGIN
     ManualAExt := FALSE; ManualARet := FALSE; ManualBExt := FALSE; ManualBRet := FALSE;
     SensorConflict := (I_JK_A_DR_AQB AND I_JK_A_DR_JLV) OR (I_JK_B_DR_AQB AND I_JK_B_DR_JLV);
     ManualConflict := (I_FRMAN_DSTY_A_BH_JLV AND I_FRMAN_DSTY_A_BH_AQB) OR (I_FRMAN_DSTY_B_BH_JLV AND I_FRMAN_DSTY_B_BH_AQB);
-    // مجوز دستی فقط روی لبه فشردن و در سنسور مبدأ صادر می‌شود؛ پس از حرکت از سنسور مبدأ جدا نمی‌شود.
-    IF NOT I_FRMAN_DSTY_A_BH_JLV OR I_JK_A_DR_JLV THEN ManualAExtPermit := FALSE;
-    ELSIF NOT PrevManualAExt AND I_JK_A_DR_AQB THEN ManualAExtPermit := TRUE; END_IF;
-    IF NOT I_FRMAN_DSTY_A_BH_AQB OR I_JK_A_DR_AQB THEN ManualARetPermit := FALSE;
-    ELSIF NOT PrevManualARet AND I_JK_A_DR_JLV THEN ManualARetPermit := TRUE; END_IF;
-    IF NOT I_FRMAN_DSTY_B_BH_JLV OR I_JK_B_DR_JLV THEN ManualBExtPermit := FALSE;
-    ELSIF NOT PrevManualBExt AND I_JK_B_DR_AQB THEN ManualBExtPermit := TRUE; END_IF;
-    IF NOT I_FRMAN_DSTY_B_BH_AQB OR I_JK_B_DR_AQB THEN ManualBRetPermit := FALSE;
-    ELSIF NOT PrevManualBRet AND I_JK_B_DR_JLV THEN ManualBRetPermit := TRUE; END_IF;
-
-    // تقاضای حرکت پیش از اعمال توقف/تغییر حالت ثبت می‌شود تا تغییر حالت، خطای حفاظ/فشار همان اسکن را پنهان نکند.
+    // تقاضای حرکتِ موجود در ابتدای اسکن، پیش از پاک‌کردن مجوزها ثبت می‌شود؛
+    // بنابراین افت حفاظ/فشار در همان اسکنِ حرکت دستی نیز به‌عنوان خطا دیده می‌شود.
     MotionDemandAtScanStart := RunAuto OR ManualAExtPermit OR ManualARetPermit OR ManualBExtPermit OR ManualBRetPermit;
+
+    // مجوز دستی فقط در حالت دستی، با شرایط ایمن و روی لبه فشردن در سنسور مبدأ صادر می‌شود.
+    // در حالت خودکار یا هنگام توقف/خطا/افت حفاظ و فشار، هیچ مجوز دستی باقی نمی‌ماند.
+    IF I_ANTKHAB_HALT_KHVDKAR OR StopLatched OR FaultLatched OR NOT I_HFAZ_BSTH OR NOT I_FSHAR_MNASB OR SensorConflict OR ManualConflict THEN
+        ManualAExtPermit := FALSE; ManualARetPermit := FALSE; ManualBExtPermit := FALSE; ManualBRetPermit := FALSE;
+    ELSE
+        IF NOT I_FRMAN_DSTY_A_BH_JLV OR I_JK_A_DR_JLV THEN ManualAExtPermit := FALSE;
+        ELSIF NOT PrevManualAExt AND I_JK_A_DR_AQB THEN ManualAExtPermit := TRUE; END_IF;
+        IF NOT I_FRMAN_DSTY_A_BH_AQB OR I_JK_A_DR_AQB THEN ManualARetPermit := FALSE;
+        ELSIF NOT PrevManualARet AND I_JK_A_DR_JLV THEN ManualARetPermit := TRUE; END_IF;
+        IF NOT I_FRMAN_DSTY_B_BH_JLV OR I_JK_B_DR_JLV THEN ManualBExtPermit := FALSE;
+        ELSIF NOT PrevManualBExt AND I_JK_B_DR_AQB THEN ManualBExtPermit := TRUE; END_IF;
+        IF NOT I_FRMAN_DSTY_B_BH_AQB OR I_JK_B_DR_AQB THEN ManualBRetPermit := FALSE;
+        ELSIF NOT PrevManualBRet AND I_JK_B_DR_JLV THEN ManualBRetPermit := TRUE; END_IF;
+    END_IF;
 
     // توقف و تغییر حالت، سیکل را لغو می‌کنند و نیازمند شروع مستقل بعدی هستند.
     IF I_TVQF_AADY THEN
@@ -1710,7 +1716,7 @@ END_FUNCTION_BLOCK
   {id:'T30',group:'تغییر حالت',title:'تغییر حالت هنگام حرکت خودکار',setup:'چرخه خودکار در یکی از مراحل حرکتی فعال است.',action:'کلید حالت را از خودکار به دستی تغییر بده.',expected:'RunAuto خاموش؛ StepNo=0؛ همه خروجی‌های حرکت خاموش؛ شروع مجدد خودکار انجام نشود.',pass:'تغییر حالت سیکل جاری را لغو کند.'},
   {id:'T31',group:'تغییر حالت',title:'نگه‌داشتن فرمان دستی هنگام تغییر حالت',setup:'فرمان دستی فعال یا مجوز دستی صادر شده است.',action:'حالت را تغییر بده در حالی که کلید دستی هنوز فشرده است.',expected:'ManualInhibit فعال و همه خروجی‌های حرکت خاموش تا رهاشدن کلیدهای دستی.',pass:'فرمان نگه‌داشته‌شده بعد از تغییر حالت حرکت ناخواسته ایجاد نکند.'},
   {id:'T32',group:'راه‌اندازی',title:'فرمان دستی نگه‌داشته‌شده هنگام روشن‌شدن',setup:'یکی از فرمان‌های دستی هنگام اولین اسکن 1 است.',action:'FB را راه‌اندازی کن و فرمان را نگه دار.',expected:'هیچ خروجی حرکتی فعال نشود تا همه فرمان‌های دستی رها و دوباره فشرده شوند.',pass:'شروع دستی ناخواسته در اولین اسکن رخ ندهد.'},
-  {id:'T33',group:'تداخل فرمان',title:'شروع خودکار همراه فرمان دستی',setup:'حالت خودکار انتخاب شده و یکی از فرمان‌های دستی فعال است.',action:'لبه شروع چرخه خودکار را اعمال کن.',expected:'شروع خودکار پذیرفته نشود؛ RunAuto خاموش بماند.',pass:'شروع خودکار با فرمان دستی هم‌زمان اجرا نشود.'},
+  {id:'T33',group:'تداخل فرمان',title:'نادیده‌گرفتن فرمان دستی در حالت خودکار',setup:'حالت خودکار انتخاب شده، دستگاه ایمن است و یکی از فرمان‌های دستی فعال می‌شود.',action:'فرمان دستی را نگه دار و هم‌زمان یک لبه شروع خودکار ایجاد کن.',expected:'هیچ مجوز یا خروجی حرکت دستی صادر نشود؛ شروع خودکار به‌دلیل فعال‌بودن فرمان دستی رد شود؛ پمپ خاموش و خطا خاموش بماند.',pass:'در حالت خودکار، ورودی دستی نه حرکت ایجاد کند و نه به‌عنوان تقاضای حرکت دستی ثبت شود.'},
   {id:'T34',group:'شمارش',title:'پالس شمارش قطعه رزرو است',setup:'دستگاه آماده و CycleCount مشخص است.',action:'فقط I1.6 پالس شمارش قطعه را چند بار فعال کن، بدون اجرای سیکل.',expected:'CycleCount تغییر نکند.',pass:'شمارش سیکل فقط با رسیدن A به عقب انجام شود.'},
   {id:'T35',group:'اینترلاک',title:'اینترلاک موتور پمپ',setup:'هیچ خروجی حرکتی فعال نیست.',action:'وضعیت‌های توقف، مکث و آماده را بررسی کن.',expected:'Q0.4 فقط وقتی یکی از Q0.0 تا Q0.3 فعال است روشن باشد.',pass:'موتور پمپ بدون تقاضای حرکت فعال نشود.'},
   {id:'T36',group:'نمایش وضعیت',title:'تطبیق خروجی‌های نشانگر موقعیت',setup:'ورودی‌های سنسور جلو/عقب را یکی‌یکی تغییر بده.',action:'هر سنسور را جداگانه فعال و غیرفعال کن.',expected:'Q1.3 تا Q1.6 دقیقاً وضعیت سنسورهای متناظر را نشان دهند.',pass:'خروجی‌های تأیید موقعیت با ورودی‌های سنسور تطابق داشته باشند.'},
@@ -1726,7 +1732,7 @@ END_FUNCTION_BLOCK
  const testPlanText='سناریوهای آزمون جامع PLC — '+testCases.length+' مورد\nنتیجه واقعی را پس از اجرای PLCSIM ثبت کن؛ این فهرست به‌خودی‌خود به معنی اجرای شبیه‌سازی نیست.\n\n'+testCases.map(t=>t.id+' | '+t.group+' | '+t.title+'\nشرایط اولیه: '+t.setup+'\nعملیات: '+t.action+'\nانتظار: '+t.expected+'\nمعیار قبولی: '+t.pass+'\nنتیجه واقعی: __________ | قبول/رد: __________').join('\n\n');
  const tagRows=[['جهت','نام تگ','شرح','آدرس فیزیکی','نوع داده'],...inputs.map(x=>['ورودی',x[0],x[1],'%'+x[2],'BOOL']),...outputs.map(x=>['خروجی',x[0],x[1],'%'+x[2],'BOOL']),['وضعیت','StatusFault','خطای ثبت‌شده','بدون آدرس','BOOL'],['وضعیت','StatusStopped','توقف قفل‌شده','بدون آدرس','BOOL'],['وضعیت','ActiveStep','شماره مرحله','بدون آدرس','INT'],['وضعیت','CycleCount','تعداد سیکل کامل','بدون آدرس','INT']];
  const tagCsv='\uFEFF'+tagRows.map(row=>row.map(plcCsvCell).join(',')).join('\r\n');
- const full=map+'\nراهنمای اجرا: فایل SCL را در TIA Portal به‌عنوان External source اضافه کن و Generate blocks from source را اجرا کن؛ سپس Instance DB بساز، بلوک را در OB1 فراخوانی کن، تگ‌های واقعی را طبق CSV به پارامترهای FB متصل کن، Compile بگیر و در PLCSIM اجرا کن. سناریوهای T01 تا T41 را به‌ترتیب اجرا و نتیجه واقعی را در CSV ثبت کن. این آزمون برای شبیه‌سازی است و نباید مستقیماً ماشین واقعی را کنترل کند.\n\n'+code+'\n\n'+testPlanText;
+ const full=map+'\nراهنمای اجرا: فایل SCL را در TIA Portal به‌عنوان External source اضافه کن و Generate blocks from source را اجرا کن؛ سپس Instance DB بساز، بلوک را در OB1 فراخوانی کن، تگ‌های واقعی را طبق CSV به پارامترهای FB متصل کن، Compile بگیر و در PLCSIM اجرا کن. سناریوهای T01 تا T41 را به‌ترتیب اجرا و نتیجه واقعی را در CSV ثبت کن؛ در T33 علاوه بر رد شروع خودکار، خاموش‌ماندن تمام فرمان‌های حرکتی و پمپ را نیز کنترل کن. این آزمون برای شبیه‌سازی است و نباید مستقیماً ماشین واقعی را کنترل کند.\n\n'+code+'\n\n'+testPlanText;
  results.innerHTML=`<div class="plc-result"><div class="plc-result-head"><div><span class="eyebrow">خروجی تولیدشده</span><h3>آزمون جامع دو جک — ${testCases.length} سناریو</h3></div><span class="plc-status">نیازمند کامپایل و شبیه‌سازی</span></div><div class="engineering-notes"><b>دامنه و محدودیت آزمون</b><ul>${warnings.map(w=>`<li>${plcEsc(w)}</li>`).join('')}<li>فایل SCL را در TIA Portal به‌عنوان External source اضافه کن و Generate blocks from source را اجرا کن.</li><li>تگ‌های فیزیکی را مطابق جدول CSV به ورودی‌ها و خروجی‌های بلوک متصل کن؛ سپس در OB1 فراخوانی و در CPU هدف Compile و PLCSIM اجرا کن.</li><li>کامپایل TIA Portal و اجرای PLCSIM از داخل مرجائو انجام نشده است.</li></ul></div><div class="plc-code-actions"><button type="button" class="btn btn-secondary" id="plcCopy">کپی متن کامل</button><button type="button" class="btn btn-secondary" id="plcDownload">دریافت بسته متنی</button><button type="button" class="btn btn-secondary" id="plcDownloadSource">دریافت فایل SCL</button><button type="button" class="btn btn-secondary" id="plcDownloadTags">دریافت جدول تگ‌ها (CSV)</button><button type="button" class="btn btn-secondary" id="plcDownloadTestPlan">دریافت سناریوهای آزمون (CSV)</button></div><pre class="plc-code-preview">${plcEsc(full)}</pre></div>`;
  document.getElementById('plcCopy').onclick=async()=>{try{await navigator.clipboard.writeText(full);document.getElementById('plcCopy').textContent='کپی شد';}catch{const ta=document.createElement('textarea');ta.value=full;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}};
  document.getElementById('plcDownload').onclick=()=>downloadPlcArtifact('marjao-plc-comprehensive-test-v1.3-notes.txt',full);
