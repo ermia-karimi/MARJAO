@@ -67,7 +67,7 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   if(boreIndex<0||!ref||!(Number(strokeMm)>=0))return null;
   const raw=this.dimensions.rows[ref.row]?.[boreIndex];
   if(typeof raw!=="string")return null;
-  const match=raw.match(/^(\\d+(?:\\.\\d+)?)\\+$/);
+  const match=raw.match(/^(\d+(?:\.\d+)?)\+$/);
   if(!match)return null;
   const baseMm=Number(match[1]),strokeContributionMm=Number(strokeMm)*ref.strokeMultiplier;
   return {mountCode,row:ref.row,baseMm,strokeContributionMm,valueMm:baseMm+strokeContributionMm,source:"HAINZL ISO 6020/2 mounting drawing",dimensionType:"manufacturer mounting-reference dimension"};
