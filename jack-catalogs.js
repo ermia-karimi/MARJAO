@@ -1,0 +1,93 @@
+/* MARJAO hydraulic cylinder catalog database.
+ * Source: HAINZL Systemtechnik, Hydraulic Cylinders ISO 6020/2, brochure pages 2-11.
+ * Manufacturer dimensions are stored independently. Raw dimension rows containing
+ * + / ++ suffixes are not converted into overall lengths until their drawings/formulas
+ * are mapped to the matching mounting code.
+ */
+window.MARJAO_JACK_CATALOGS = window.MARJAO_JACK_CATALOGS || {};
+window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
+ id:"hainzl_cd_dk_iso6020_2",manufacturer:"HAINZL Systemtechnik",standard:"ISO 6020-2 / DIN 24554",
+ series:{"25-100":"CD","125-200":"DK"},nominalWorkingPressureBar:160,manufacturerMaximumPressureBar:210,
+ maximumStrokeMm:4000,pressurePolicy:"160 bar automatic limit; 210 bar requires confirmation for exact configuration.",
+ source:{title:"HAINZL Hydraulic Cylinders ISO 6020/2",url:"https://www.hainzl.at/wp-content/uploads/2024/10/Zylinderbroschuere_ISO6020-2.pdf",pages:"2-11"},
+ bores:{
+  25:{series:"CD",rods:[12,18],minStroke:{general:0,MT4:5}},
+  32:{series:"CD",rods:[14,18,22],minStroke:{general:0,MT4:10}},
+  40:{series:"CD",rods:[18,22,28],minStroke:{general:0,MT4:10}},
+  50:{series:"CD",rods:[22,28,36],minStroke:{general:0,MT4:15}},
+  63:{series:"CD",rods:[28,36,45],minStroke:{general:0,MT4:25}},
+  80:{series:"CD",rods:[36,45,56],minStroke:{general:0,MT4:30}},
+  100:{series:"CD",rods:[45,56,70],minStroke:{general:0,MT4:40}},
+  125:{series:"DK",rods:[56,70,90],minStroke:{general:0,MT4:50}},
+  160:{series:"DK",rods:[70,90,110],minStroke:{general:0,MT4:65}},
+  200:{series:"DK",rods:[90,110,140],minStroke:{general:0,MT4:75}}
+ },
+ rodEndDimensions:{
+  12:{A:14,B:24,CH:10,KK:"M10x1.25",KF:"M8x1",M:11,N:6.5,O:5,P:10},
+  14:{A:16,B:26,CH:10,KK:"M12x1.25",KF:"M10x1.25",M:13,N:8,O:6,P:12},
+  18:{A:18,B:30,CH:15,KK:"M14x1.5",KF:"M12x1.25",M:16,N:10,O:7,P:14},
+  22:{A:22,B:34,CH:19,KK:"M16x1.5",KF:"M16x1.5",M:18,N:11,O:8,P:16},
+  28:{A:28,B:42,CH:22,KK:"M20x1.5",KF:"M20x1.5",M:22,N:14,O:10,P:20},
+  36:{A:36,B:50,CH:30,KK:"M27x2",KF:"M27x2",M:28,N:18,O:13,P:25},
+  45:{A:45,B:60,CH:36,KK:"M33x2",KF:"M33x2",M:35,N:22,O:16,P:32},
+  56:{A:56,B:72,CH:46,KK:"M42x2",KF:"M42x2",M:45,N:28,O:20,P:40},
+  70:{A:63,B:88,CH:60,KK:"M48x2",KF:"M48x2",M:56,N:35,O:25,P:50},
+  90:{A:85,B:108,CH:75,KK:"M64x3",KF:"M64x3",M:70,N:45,O:35,P:70},
+  110:{A:95,B:133,CH:95,KK:"M80x3",KF:"M80x3",M:106,N:65,O:35,P:70},
+  140:{A:112,B:163,CH:120,KK:"M100x3",KF:"M100x3",M:136,N:70,O:45,P:90}
+ },
+ mountings:{
+  MX5:{code:"X",fc:0.7,label:"Front threaded holes"},ME5:{code:"A",fc:0.7,label:"Front flange"},
+  ME6:{code:"B",fc:1.5,label:"Rear flange"},MS2:{code:"E",fc:0.7,label:"Feet"},
+  MP5:{code:"D",fc:2,label:"Ball-jointed eye"},MP3:{code:"C",fc:2,label:"Male clevis"},
+  MP1:{code:"M",fc:2,label:"Female clevis"},MT1:{code:"G",fc:1,label:"Front trunnions"},
+  MT4:{code:"H",fc:1.5,label:"Intermediate trunnions"},MT2:{code:"L",fc:2,label:"Rear trunnions"},
+  MX1:{code:"Q",fc:0.7,label:"Front and rear extended tie-rods"},MX3:{code:"R",fc:0.7,label:"Front extended tie-rods"},
+  MX2:{code:"S",fc:1.5,label:"Rear extended tie-rods"},MX6:{code:"T",fc:1.5,label:"Rear threaded holes"}
+ },
+ dimensions:{
+  boreMm:[25,32,40,50,63,80,100,125,160,200],
+  rows:{
+   AA:[40,47,59,74,91,117,137,179,219,269],BB:[19,24,35,46,46,59,59,81,92,115],
+   BD:[20,25,29,38,48,58,68,88,108,125],BG:[12,15,16,18,18,24,24,30,35,40],
+   CB:["16(*)",16,20,30,30,40,50,"64(*)","80(*)",80],CD:[10,12,14,20,20,28,36,45,56,70],
+   CF:[40,45,60,74,90,110,130,164,200,240],CO:["—","—",12,12,16,16,16,20,30,40],
+   CX:["12 - 0.008","16 - 0.008","20 - 0.012","25 - 0.012","30 - 0.012","40 - 0.012","50 - 0.012","60 - 0.015","80 - 0.015","100 - 0.020"],
+   DD:["M5x0.8","M6x1","M8x1","M12x1.25","M12x1.25","M16x1.5","M16x1.5","M22x1.5","M27x2","M30x2"],
+   Emax:[40,45,60,75,90,115,130,165,200,245],EE:["G 1/4","G 1/4","G 3/8","G 1/2","G 1/2","G 3/4","G 3/4","G 1","G 1","G 1 1/4"],
+   EP:[9,12,14,18,20,24,30,38,47,58],EW:[12,16,20,30,30,40,50,60,70,80],EX:[10,14,16,20,22,28,35,44,55,70],
+   F:[10,10,10,16,16,20,22,22,25,25],FB:[5.5,6.6,11,14,14,18,18,22,26,33],
+   G:[32,35.5,46,45,45,52,55,87,95,117],GF:[25,25,38,38,38,45,45,58,58,76],
+   H:[5,5,"—","—","—","—","—","—","—","—"],JA:[32,35.5,46,45,45,52,55,65,70,92],
+   KB:[7,10,13,17,17,23,23,30,35,37],KC:["—","—",4,4.5,4.5,5,6,6,8,8],
+   L:[13,19,19,32,32,39,54,57,63,82],LH:[19,22,31,37,44,57,63,82,101,122],
+   LT:[16,20,25,31,38,48,58,72,92,116],MRmax:[12,17,17,29,29,34,50,53,59,78],
+   MSmax:[20,22.5,29,33,40,50,62,80,100,120],PJ:["49+ (*)","47+ (*)","58+ (*)","62+ (*)","64+ (*)","77+ (*)","78+ (*)","117+","130+","165+"],
+   R:[27,33,41,52,65,83,97,126,155,190],RD:[38,42,62,74,"88 (**)","105 (**)","125 (**)","150 (**)","170 (**)","210 (**)"],
+   RT:["M5","M6","M8","M12","M12","M16","M16","M22","M27","M30"],SB:[6.6,9,11,14,18,18,26,26,33,39],
+   SS:["73+","73+","98+","92+","86+","105+","102+","131+","130+","172+"],ST:[8.5,12.5,12.5,19,26,26,32,32,38,44],
+   TC:[38,44,63,76,89,114,127,165,203,241],TD:[12,16,20,25,32,40,50,63,80,100],
+   TG:[28.3,33.2,41.7,52.3,64.3,82.7,96.9,125.9,154.9,190.2],TM:[48,55,76,89,100,127,140,178,215,279],
+   TO:[51,58,87,105,117,149,162,208,253,300],TS:[54,63,83,102,124,149,172,210,260,311],
+   UM:[68,79,108,129,150,191,220,278,341,439],UO:[65,70,110,130,145,180,200,250,300,360],
+   US:[72,84,103,127,161,186,216,254,318,381],UT:[58,68,95,116,139,178,207,265,329,401],
+   UW:[45,50,70,90,100,130,140,180,215,300],VD:[6,12,12,9,13,9,"10 / 9","10 / 10","10 / 7","10 / 7"],
+   WF:[25,35,35,41,48,51,57,57,57,57],WH:[15,25,25,25,32,31,35,35,32,32],
+   XC:["127+","147+","172+","191+","200+","229+","257+","289+","308+","381+"],XG:[44,54,57,64,70,76,71,75,75,85],
+   XJ:["95+ (*)","109+ (*)","131+ (*)","136+ (*)","146+ (*)","165+ (*)","177+ (*)","214+ (*)","227+ (*)","271+ (*)"],
+   XO:["130+","148+","178+","190+","206+","238+","261+","304+","337+","415+"],XS:[33,45,45,54,65,68,79,79,86,92],
+   XVmin:[68,84,97,106,118,133,147,167,182,212],XVmax:["71+","79+","92+","94+","98+","108+","113+","122+","120+","144+"],
+   Y:["45 (*)","58 (*)","65 (*)","69 (*)","76 (*)","82 (*)","91 (*)","86","86","98"],YG:["45 (*)","58 (*)","65 (*)","69 (*)","76 (*)","82 (*)","79 (*)","86","86","98"],
+   ZG:["114+","128+","153+","159+","168+","190+","191+","232+","245+","299+"],ZJ:["114+","128+","153+","159+","168+","190+","203+","232+","245+","299+"],
+   ZL:["114+","128+","153+","159+","168+","190+","203+","254+","270+","324+"],ZM:["139++","163++","188++","200++","216++","241++","260++","289++","302++","356++"],
+   ZP:["139++","163++","188++","200++","216++","241++","248++","289++","302++","356++"]
+  },
+  notes:["(*) Dimension differs from ISO 6020-2.","(**) RD is unified for the larger standard rod; smaller RD is available on request.","+ means add stroke; ++ means add twice the stroke.","Some rows contain multiple variants and must be resolved using the mounting drawing."]
+ },
+ buckling:{
+  method:"Manufacturer chart: LI = FC × (stroke + spacer + rod extension); compare pushing force and rod diameter with the chart.",
+  fcByMounting:{MX5:0.7,ME5:0.7,MX3:0.7,MX1:0.7,ME6:1.5,MX2:1.5,MX6:1.5,MT1:1,MP3:2,MP5:2,MT2:2,MP1:2,MS2:0.7,MT4:1.5},
+  chartAvailable:true,chartDigitized:false,
+  note:"The buckling chart is graphical and has not yet been digitized; do not treat an Euler approximation as an exact transcription."
+ }
+};
