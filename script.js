@@ -690,9 +690,9 @@ function calculateJackGuide(){
  if(!chosen){
   const pressures=[160,210,250,315],rows=[];
   for(const targetPressureBar of pressures){
-   const theoreticalBore=Math.sqrt((4*designForce)/(Math.PI*(targetPressureBar*1e5)*etaCylinder))*1000;
+   const rodRatio=.70; const theoreticalBore=Math.sqrt((4*designForce)/(Math.PI*(targetPressureBar*1e5)*etaCylinder*(1-rodRatio*rodRatio)))*1000;
    const bore=Math.ceil(theoreticalBore/10)*10,area=Math.PI*bore*bore/4;
-   const rod=Math.ceil((bore*.70)/10)*10;
+   const rod=Math.ceil((bore*rodRatio)/10)*10;
    if(rod>=bore)continue;
    const annularArea=area-Math.PI*rod*rod/4;
    const pressureExtend=designForce/(area*etaCylinder)*10;
