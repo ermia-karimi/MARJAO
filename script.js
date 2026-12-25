@@ -1271,7 +1271,7 @@ function plcSlug(value,index,prefix){
   if(!out)out=prefix+'_'+(index+1); if(/^\d/.test(out))out=prefix+'_'+out; return out;
 }
 function plcEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function downloadPlcArtifact(filename,content,mime='text/plain;charset=utf-8'){const blob=new Blob(['\uFEFF',content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function downloadPlcArtifact(filename,content,mime='text/plain;charset=utf-8'){const prefix=String(content).charCodeAt(0)===0xFEFF?'':'\uFEFF',blob=new Blob([prefix,content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function plcCsvCell(value){const s=String(value??'');return '"'+s.replace(/"/g,'""')+'"';}
 function renderPlcBuilder(){
   form.classList.remove('spring-form','jack-guide-form');activeLibrary='plc';activeTool='plcTool';let nextIn=1,nextOut=1,nextRule=1,nextTimer=1,nextCounter=1,nextStage=1;
