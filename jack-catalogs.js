@@ -98,7 +98,8 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
      if(!mounting)continue;
      const minStroke=this.bores[boreMm].minStroke?.[code]??this.bores[boreMm].minStroke?.general??0;
      if(stroke<minStroke)continue;
-     const datum=this.getMountingDatumDistanceMm(boreMm,code,stroke);\n     const mountingDimension=this.getMountingDimensionData(boreMm,code,stroke);
+     const datum=this.getMountingDatumDistanceMm(boreMm,code,stroke);
+     const mountingDimension=this.getMountingDimensionData(boreMm,code,stroke);
      out.push({manufacturer:"HAINZL",series:this.bores[boreMm].series,boreMm,rodMm,rodThread:end?.KK||null,mountCode:code,mountingCode:mounting.code,fc:mounting.fc,extendPressureBar:extendBar,retractPressureBar:retractBar,requiredPressureBar:requiredBar,requiredForceDaN:requiredForceDaN,ratedPushForce160BarDaN:rated.push,ratedPullForce160BarDaN:rated.pull,usablePushForceDaN:usablePushDaN,usablePullForceDaN:usablePullDaN,forceUtilization:Math.max(requiredForceDaN/usablePushDaN,requiredForceDaN/usablePullDaN),minStrokeMm:minStroke,mountingReference:datum,mountingDimension,overallClosedLengthAvailable:false,bucklingStatus:"not_digitized",status:"manufacturer_force_and_catalog_geometry_candidate_only"});
     }
    }
