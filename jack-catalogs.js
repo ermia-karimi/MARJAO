@@ -10,6 +10,7 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
  series:{"25-100":"CD","125-200":"DK"},nominalWorkingPressureBar:160,manufacturerMaximumPressureBar:210,
  maximumStrokeMm:4000,pressurePolicy:"160 bar automatic limit; 210 bar requires confirmation for exact configuration.",
  source:{title:"HAINZL Hydraulic Cylinders ISO 6020/2",url:"https://www.hainzl.at/wp-content/uploads/2024/10/Zylinderbroschuere_ISO6020-2.pdf",pages:"2-11"},
+ dimensionAvailability:{bodyOuterDiameter:{status:"not_numerically_resolved",drawingSymbol:"ØB",note:"The drawing shows ØB, but the available dimension table does not provide a verified numeric mapping for the complete cylinder body. Do not substitute rod-end B f9."},overallClosedLength:{status:"not_resolved",note:"Mounting reference dimensions are not overall closed length."},rodEnd:{status:"available",note:"A, B f9, CH and thread dimensions are published in the rod-end table."}},
  bores:{
   25:{series:"CD",rods:[12,18],minStroke:{general:0,MT4:5}},
   32:{series:"CD",rods:[14,18,22],minStroke:{general:0,MT4:10}},
