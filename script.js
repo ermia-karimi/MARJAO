@@ -1698,7 +1698,7 @@ function generatePlcOutput(){
   // شناسه ترتیبی انتهایی مانع برخورد نام‌ها می‌شود؛ حتی اگر دو نام پس از تبدیل فارسی به لاتین یکسان شوند.
   if(new Set([si,ti,q1,q2]).size!==4)throw new Error('ساخت نام نمادین تگ‌ها ناموفق بود؛ نام‌ها را بررسی کن.');
   const lang=form.querySelector('[name="plcLanguage"]').value;
-  const code=`// MARJAO | آزمون پایه فرمان دستی و قفل توقف | Siemens SCL
+  let code=`// MARJAO | آزمون پایه فرمان دستی و قفل توقف | Siemens SCL
 // توقف بر شروع اولویت دارد. آزادکردن توقف باعث شروع مجدد نمی‌شود.
 FUNCTION_BLOCK "FB_MARJAO_LAMP_TEST"
 { S7_Optimized_Access := 'TRUE' }
@@ -1736,6 +1736,7 @@ BEGIN
     PrevStart := ${si};
 END_FUNCTION_BLOCK
 `;
+  code=plcPrefixLocalSclIdentifiers(code,[si,ti,q1,q2,'RunLatched','PrevStart','FirstScanDone']);
   const lad=`MARJAO | راهنمای LAD آزمون دو چراغ
 Network 1 — لبه بالارونده شروع: اگر ورودی ${si} فعال شد و توقف ${ti} فعال نبود، RunLatched را Set کن.
 Network 2 — توقف با اولویت: اگر ${ti} فعال شد، RunLatched را Reset کن؛ توقف باید بر شروع اولویت داشته باشد.
