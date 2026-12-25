@@ -1,9 +1,10 @@
-const CACHE_NAME = "marjao-pwa-v100-23";
+const CACHE_NAME = "marjao-pwa-v100-24";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
+  "./jack-catalogs.js",
   "./hydraulic-engine.js",
   "./equipment-decision-engine.js",
   "./circuit-logic-model.js",
