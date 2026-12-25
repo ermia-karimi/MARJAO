@@ -1,4 +1,4 @@
-const CACHE_NAME = "marjao-pwa-v100-18";
+const CACHE_NAME = "marjao-pwa-v100-19";
 const APP_SHELL = [
   "./",
   "./index.html",
