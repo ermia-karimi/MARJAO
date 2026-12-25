@@ -609,31 +609,31 @@ function renderJackGuide(){
  <div class="circuit-builder-intro"><b>جک از کجا به دستگاه وصل می‌شود؟</b><p>اگر مطمئن نیستی، انتخاب نکن.</p></div>
  <label class="calc-field"><span>محل بستن جک</span><select name="mountCode">
  <option value="">هنوز مشخص نیست</option><option value="AUTO">خودت مناسب‌ترین حالت را پیشنهاد بده</option>
- <option value="ME5">ME5 ـ فلنج مستطیلی جلو</option><option value="ME6">ME6 ـ فلنج مستطیلی عقب</option>
- <option value="MP1">MP1 ـ گوشواره ثابت عقب</option><option value="MP3">MP3 ـ چشم ساده ثابت عقب</option><option value="MP5">MP5 ـ چشم عقب با بلبرینگ کروی</option>
- <option value="MS2">MS2 ـ پایه جانبی</option><option value="MT1">MT1 ـ ترونیون جلو</option><option value="MT2">MT2 ـ ترونیون عقب</option><option value="MT4">MT4 ـ ترونیون میانی</option>
- <option value="MX1">MX1 ـ تای‌راد بیرون‌زده دو طرف</option><option value="MX2">MX2 ـ تای‌راد بیرون‌زده عقب</option><option value="MX3">MX3 ـ تای‌راد بیرون‌زده جلو</option>
+ <option value="ME5">ME5 ـ صفحه اتصال در جلوی جک</option><option value="ME6">ME6 ـ صفحه اتصال در پشت جک</option>
+ <option value="MP1">MP1 ـ گوشواره ثابت در انتهای جک</option><option value="MP3">MP3 ـ چشمی ساده در انتهای جک</option><option value="MP5">MP5 ـ چشمی مفصلی در انتهای جک</option>
+ <option value="MS2">MS2 ـ پایه‌های اتصال در کنار بدنه</option><option value="MT1">MT1 ـ محور نگهدارنده نزدیک جلوی جک</option><option value="MT2">MT2 ـ محور نگهدارنده نزدیک عقب جک</option><option value="MT4">MT4 ـ محور نگهدارنده در وسط جک</option>
+ <option value="MX1">MX1 ـ پیچ‌های طولی بیرون‌زده از دو طرف</option><option value="MX2">MX2 ـ پیچ‌های طولی بیرون‌زده از عقب</option><option value="MX3">MX3 ـ پیچ‌های طولی بیرون‌زده از جلو</option>
  </select></label>
  <p class="field-help">محل بستن جک روی مقدار مؤثر کمانش اثر دارد. اگر انتخاب نکنی، نتیجه کمانش فقط غربالگری اولیه است و نصب واقعی باید جداگانه بررسی شود.</p>
  <label class="calc-field"><span>طول رابط یا فاصله‌انداز بین سر میله و بار <small>میلی‌متر ـ در صورت وجود</small></span><input name="rodExtensionMm" type="number" min="0" step="any" value="0"></label>
  <label class="calc-field"><span>شرایط تکیه‌گاهی میله برای غربالگری کمانش <small>مدل ایده‌آل‌شده</small></span><select name="customBucklingSupport"><option value="1">دو سر مفصلی ـ K=1</option><option value="0.7">یک سر گیردار و یک سر مفصلی ـ K=0.7</option><option value="0.5">دو سر گیردار ـ K=0.5</option><option value="2">یک سر آزاد و یک سر گیردار ـ K=2</option></select></label>
  <p class="field-help">این انتخاب فقط مدل ایده‌آل کمانش اویلر را تعیین می‌کند؛ اتصال واقعی جک، لقی، بار جانبی و راهنمایی میله باید جداگانه بررسی شوند.</p>
  <label class="calc-field"><span>سر میله جک به چه شکلی باشد؟</span><select name="rodEndType">
- <option value="">هنوز مشخص نیست</option><option value="AUTO">پیشنهاد خودکار</option><option value="standard">استاندارد 0R ـ رزوه معمولی</option><option value="reinforced">تقویت‌شده 1R ـ رزوه و میله قوی‌تر</option>
+ <option value="">هنوز مشخص نیست</option><option value="AUTO">پیشنهاد خودکار</option><option value="standard">رزوه معمولی (0R)</option><option value="reinforced">رزوه و میله تقویت‌شده (1R)</option>
  </select></label>
  </details>
  <div class="circuit-builder-intro"><b>۵ ـ محدودیت فضای نصب (در صورت وجود)</b><p>طول بسته بر اساس ابعاد نصب کاتالوگ و نوع اتصال محاسبه می‌شود.</p></div>
  <label class="calc-field"><span>بیشترین قطر قابل‌قبول بدنه <small>میلی‌متر ـ اختیاری</small></span><input name="maxOdMm" type="number" min="1" step="any" placeholder="مثلاً ۱۲۰"></label>
  <label class="calc-field"><span>بیشترین طول کلی جک در حالت بسته <small>میلی‌متر ـ اختیاری</small></span><input name="maxLengthMm" type="number" min="1" step="any" placeholder="مثلاً ۷۰۰"></label>
  <details class="jack-optional-section">
- <summary>بررسی تکمیلی اتصال درپوش و گلویی (اختیاری)</summary>
+ <summary>بررسی روش بستن دو سر جک (اختیاری)</summary>
  <p class="field-help">اگر این بخش را باز نکنی یا نوع اتصال را انتخاب نکنی، هیچ نتیجه‌ای درباره اتصال در خروجی نمایش داده نمی‌شود. بارهای محوری درپوش و گلویی در محاسبات اصلی باقی می‌مانند.</p>
  <div class="circuit-builder-intro"><b>نوع اتصال هر سمت را مشخص کن</b><p>برای اتصال فلنجی، اطلاعات پیچ‌ها را هم وارد کن.</p></div>
- <label class="calc-field"><span>اتصال درپوش سمت کور</span><select name="capJointType"><option value="">انتخاب نشده</option><option value="bolted">فلنج پیچ‌شده</option><option value="threaded">درپوش رزوه‌ای</option><option value="welded">جوشی</option><option value="integral">یکپارچه / ماشین‌کاری‌شده</option></select></label>
- <label class="calc-field"><span>اتصال گلویی سمت میله</span><select name="glandJointType"><option value="">انتخاب نشده</option><option value="bolted">فلنج پیچ‌شده</option><option value="threaded">درپوش رزوه‌ای</option><option value="welded">جوشی</option><option value="integral">یکپارچه / ماشین‌کاری‌شده</option></select></label>
- <label class="calc-field"><span>تعداد پیچ در هر اتصال فلنجی <small>عدد</small></span><input name="jointBoltCount" type="number" min="1" step="1" placeholder="مثلاً 8"></label>
- <label class="calc-field"><span>سطح مؤثر کششی هر پیچ <small>mm² ـ طبق استاندارد رزوه</small></span><input name="jointBoltArea" type="number" min="1" step="any" placeholder="از جدول پیچ"></label>
- <label class="calc-field"><span>تنش کششی مجاز پیچ <small>MPa ـ از گرید و معیار طراحی</small></span><input name="jointBoltAllowable" type="number" min="1" step="any" placeholder="بر اساس گرید پیچ"></label>
+ <label class="calc-field"><span>روش بستن ته جک</span><select name="capJointType"><option value="">انتخاب نشده</option><option value="bolted">فلنج پیچ‌شده</option><option value="threaded">درپوش رزوه‌ای</option><option value="welded">جوشی</option><option value="integral">یکپارچه / ماشین‌کاری‌شده</option></select></label>
+ <label class="calc-field"><span>روش بستن قسمت جلوی جک</span><select name="glandJointType"><option value="">انتخاب نشده</option><option value="bolted">فلنج پیچ‌شده</option><option value="threaded">درپوش رزوه‌ای</option><option value="welded">جوشی</option><option value="integral">یکپارچه / ماشین‌کاری‌شده</option></select></label>
+ <label class="calc-field"><span>تعداد پیچ‌های اتصال <small>عدد</small></span><input name="jointBoltCount" type="number" min="1" step="1" placeholder="مثلاً 8"></label>
+ <label class="calc-field"><span>مساحت مؤثر رزوه هر پیچ <small>mm² ـ طبق استاندارد رزوه</small></span><input name="jointBoltArea" type="number" min="1" step="any" placeholder="از جدول پیچ"></label>
+ <label class="calc-field"><span>حد مجاز کشش هر پیچ <small>MPa ـ از گرید و معیار طراحی</small></span><input name="jointBoltAllowable" type="number" min="1" step="any" placeholder="بر اساس گرید پیچ"></label>
  <p class="field-help">غربالگری پیچ فقط تنش کششی متوسط با تقسیم یکنواخت بار را می‌سنجد؛ پیش‌بار، خمش فلنج، سختی اتصال، خستگی و گسیختگی موضعی بررسی نمی‌شوند. نتیجه تأیید طراحی نیست.</p>
  </details>
  <div class="engineering-notes"><b>مبنای انتخاب</b><ul><li>ابعاد نصب این نسخه از کاتالوگ سری SH شرکت Stern بر مبنای ISO 6020-2 استخراج شده‌اند؛ فشار نامی سری SH برابر ۱۶۰ بار است.</li><li>نوع نصب بدنه و نوع سر میله دو انتخاب مستقل‌اند. در حالت خودکار، همه گزینه‌های ابعادی ثبت‌شده بررسی می‌شوند؛ انتخاب نهایی نصب باید با هندسه واقعی دستگاه و مسیر انتقال نیرو تطبیق داده شود.</li><li>بانک مرجع HAINZL CD/DK شامل قطرهای ۲۵ تا ۲۰۰ میلی‌متر، گزینه‌های میله، رزوه‌ها، ضرایب نصب کمانش و جدول ابعادی سازنده است. مرجع طولی اصلی هر ۱۴ نوع نصب نیز با نقشه سازنده تطبیق داده شده؛ اما این ابعاد از نقاط مرجع متفاوتی اندازه‌گیری می‌شوند و هنوز به طول کلی جک در حالت بسته تبدیل نشده‌اند، بنابراین در فیلتر طول بسته به‌صورت خودکار استفاده نمی‌شوند.</li>
