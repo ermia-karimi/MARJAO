@@ -91,6 +91,14 @@ window.MARJAO_JACK_CATALOGS.hainzl_cd_dk = {
   const combinedLengthMm=stroke+spacer+extension;
   return {mountCode,fc,strokeMm:stroke,spacerMm:spacer,rodExtensionMm:extension,combinedLengthMm,idealLengthMm:combinedLengthMm*fc,source:"HAINZL ISO 6020/2 buckling verification chart instructions"};
  },
+ evaluateBuckling({mountCode,rodDiameterMm,strokeMm,actualPushingForceDaN,spacerMm=0,rodExtensionMm=0}){
+  const geometry=this.getBucklingIdealLengthMm(mountCode,strokeMm,spacerMm,rodExtensionMm);
+  if(!geometry)return {status:"invalid_input",reason:"invalid_mount_or_length"};
+  const rod=Number(rodDiameterMm),force=Number(actualPushingForceDaN);
+  if(!Number.isFinite(rod)||rod<=0||!Number.isFinite(force)||force<=0)return {status:"invalid_input",reason:"invalid_rod_or_force",...geometry};
+  const check=this.verifyBuckling(rod,geometry.idealLengthMm,force);
+  return {...geometry,...check,rodDiameterMm:rod,actualPushingForceDaN:force,manufacturer:"HAINZL",standard:"ISO 6020-2",safetyNote:check.status==="not_digitized"?"Manufacturer chart data is not digitized; no pass/fail conclusion is permitted.":check.status==="outside_chart_range"?"Operating point is outside the digitized manufacturer chart range; no extrapolation is permitted.":"Compare only against the digitized HAINZL manufacturer chart."};
+ },
  getMountingDatumDistanceMm(boreMm,mountCode,strokeMm){
   const boreIndex=this.dimensions.boreMm.indexOf(Number(boreMm));
   const ref=this.mountingLengthReferences[mountCode];
