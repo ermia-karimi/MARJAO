@@ -1274,13 +1274,13 @@ function plcEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function downloadPlcArtifact(filename,content,mime='text/plain;charset=utf-8'){const prefix=String(content).charCodeAt(0)===0xFEFF?'':'\uFEFF',blob=new Blob([prefix,content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function plcCsvCell(value){const s=String(value??'');return '"'+s.replace(/"/g,'""')+'"';}
 function plcPrefixLocalSclIdentifiers(source,names){
- const begin=source.indexOf('\\nBEGIN\\n'),end=source.lastIndexOf('\\nEND_FUNCTION_BLOCK');
+ const begin=source.indexOf('\nBEGIN\n'),end=source.lastIndexOf('\nEND_FUNCTION_BLOCK');
  if(begin<0||end<begin)return source;
  const identifiers=[...new Set(names.filter(Boolean))].sort((a,b)=>b.length-a.length);
  if(!identifiers.length)return source;
  const pattern=new RegExp('(^|[^A-Za-z0-9_#])('+identifiers.join('|')+')(?=$|[^A-Za-z0-9_])','g');
  const head=source.slice(0,begin+7),body=source.slice(begin+7,end),tail=source.slice(end);
- const converted=body.split('\\n').map(line=>{const p=line.indexOf('//'),code=p<0?line:line.slice(0,p),comment=p<0?'':line.slice(p);return code.replace(pattern,(_,before,name)=>before+'#'+name)+comment;}).join('\\n');
+ const converted=body.split('\n').map(line=>{const p=line.indexOf('//'),code=p<0?line:line.slice(0,p),comment=p<0?'':line.slice(p);return code.replace(pattern,(_,before,name)=>before+'#'+name)+comment;}).join('\n');
  return head+converted+tail;
 }
 function renderPlcBuilder(){
