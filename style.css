@@ -973,3 +973,18 @@ html{scrollbar-color:#D9A665 #101F2B;scrollbar-width:thin}
 .jack-optional-section>summary:after{content:'＋';font-size:1.15em;color:var(--accent,#c28d50)}
 .jack-optional-section[open]>summary:after{content:'−'}
 .jack-optional-section .calc-field{margin-top:12px}
+
+/* v65: concise, prominent hose sizing result */
+.hose-recommendation{margin:14px 0;padding:22px 18px;border:1px solid rgba(217,165,106,.65);border-radius:16px;background:rgba(217,165,106,.08);text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
+.hose-recommendation-label{font-size:13px;color:var(--muted,#64716d);font-weight:700}
+.hose-dn{font-size:42px;line-height:1.2;color:var(--text,#101f2b);direction:ltr}
+.hose-size-secondary{font-size:20px;font-weight:800;color:var(--text,#101f2b);direction:ltr}
+.hose-size-secondary span{padding:0 6px;color:#b38a58}
+.hose-id{font-size:14px;color:var(--muted,#64716d);margin-top:4px}
+.hose-id b{font-size:16px;color:var(--text,#101f2b);direction:ltr;display:inline-block}
+.hose-recommendation p{margin:4px 0 0;font-size:12px;line-height:1.8;color:var(--muted,#64716d)}
+.hose-no-size{border-color:rgba(180,120,65,.55);background:rgba(180,120,65,.07)}
+.hose-no-size>strong{font-size:21px;color:var(--text,#101f2b)}
+.hose-notes{margin-top:12px}
+.hose-notes ul{margin-top:7px}
+@media(max-width:640px){.hose-recommendation{padding:18px 12px}.hose-dn{font-size:36px}}
