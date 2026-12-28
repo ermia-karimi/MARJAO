@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fa-IR" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101F2B">
+  <meta name="description" content="فهرست تأمین‌کنندگان معرفی‌شده در مرجائو؛ اطلاعات تماس برای ثبت نام تأمین‌کنندگان.">
+  <meta name="robots" content="index,follow">
+  <title>تأمین‌کنندگان | مرجائو</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/marjao-logo.svg">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html#home" aria-label="صفحه اصلی مرجائو">
+        <img class="brand-logo" src="assets/marjao-logo.svg" alt="نشان مرجائو">
+        <span class="brand-name">مرجائو<small>ابزارهای مهندسی</small></span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="ناوبری اصلی">
+        <a href="index.html#home">ابزارها</a>
+        <a href="index.html#how">راهنما</a>
+        <a href="index.html#about">درباره مرجائو</a>
+        <a class="active" href="suppliers.html" aria-current="page">تأمین‌کنندگان</a>
+      </nav>
+      <a class="header-cta" href="index.html#home">بازگشت به ابزارها <span>←</span></a>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="باز کردن منو" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main class="suppliers-page">
+    <div class="container">
+      <div class="suppliers-intro">
+        <span class="eyebrow">شبکه فعالان صنعت</span>
+        <h1>فهرست تأمین‌کنندگان</h1>
+        <p>تأمین‌کنندگان و مجموعه‌های فعال در حوزه تجهیزات و خدمات صنعتی</p>
+      </div>
+
+      <section class="suppliers-contact" aria-label="درخواست ثبت تأمین‌کننده">
+        <p>برای اضافه‌شدن به فهرست تأمین‌کنندگان مرجائو با شماره زیر تماس بگیرید.</p>
+        <a href="tel:09112652803" dir="ltr">09112652803</a>
+      </section>
+
+      <label class="suppliers-search" for="supplierSearch">
+        <span aria-hidden="true">⌕</span>
+        <input id="supplierSearch" type="search" placeholder="جست‌وجوی نام یا توضیحات تأمین‌کننده" autocomplete="off">
+      </label>
+
+      <section class="suppliers-list" id="suppliersList" aria-live="polite">
+        <div class="suppliers-state">در حال دریافت فهرست تأمین‌کنندگان…</div>
+      </section>
+
+      <p class="suppliers-disclaimer">ثبت نام در این فهرست به معنی تضمین کیفیت کالا، خدمات یا تأیید عملکرد تأمین‌کننده توسط مرجائو نیست؛ بررسی نهایی پیش از خرید بر عهده خریدار است.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="index.html#home"><img class="brand-logo" src="assets/marjao-logo.svg" alt="نشان مرجائو"><span class="brand-name">مرجائو<small>ابزارهای مهندسی</small></span></a>
+      <div class="footer-links"><a href="index.html#home">ابزارها</a><a href="index.html#about">درباره مرجائو</a><a href="mailto:support@marjao.ir">پشتیبانی</a></div>
+      <span class="footer-note">ساخته‌شده برای مهندسی دقیق‌تر.</span>
+    </div>
+    <div class="container footer-bottom"><span>© <span id="year"></span> مرجائو. تمامی حقوق محفوظ است.</span></div>
+  </footer>
+
+  <script src="suppliers.js"></script>
+</body>
+</html>
