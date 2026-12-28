@@ -28,7 +28,7 @@
   function render() {
     const query = (search.value || "").trim().toLocaleLowerCase("fa");
     const filtered = suppliers
-      .filter(item => (item.name + " " + item.description).toLocaleLowerCase("fa").includes(query))
+      .filter(item => (item.name + " " + item.description + " " + (item.phones || []).join(" ")).toLocaleLowerCase("fa").includes(query))
       .sort((a, b) => a.name.localeCompare(b.name, "fa"));
 
     list.replaceChildren();
@@ -45,6 +45,18 @@
       const description = document.createElement("p");
       description.textContent = item.description;
       card.append(title, description);
+      if (item.phones.length) {
+        const phoneList = document.createElement("div");
+        phoneList.className = "supplier-phones";
+        item.phones.forEach(phone => {
+          const link = document.createElement("a");
+          link.href = "tel:" + phone.replace(/[^+\\d]/g, "");
+          link.dir = "ltr";
+          link.textContent = phone;
+          phoneList.append(link);
+        });
+        card.append(phoneList);
+      }
       list.append(card);
     });
   }
@@ -59,7 +71,11 @@
       suppliers = data.filter(item =>
         item && typeof item.name === "string" && item.name.trim() &&
         typeof item.description === "string"
-      ).map(item => ({ name: item.name.trim(), description: item.description.trim() }));
+      ).map(item => ({
+        name: item.name.trim(),
+        description: item.description.trim(),
+        phones: Array.isArray(item.phones) ? item.phones.filter(phone => typeof phone === "string" && phone.trim()).map(phone => phone.trim()) : []
+      }));
       render();
     })
     .catch(() => showState("دریافت فهرست ممکن نشد. لطفاً بعداً دوباره تلاش کن."));
