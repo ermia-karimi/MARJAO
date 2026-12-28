@@ -50,7 +50,7 @@
         phoneList.className = "supplier-phones";
         item.phones.forEach(phone => {
           const link = document.createElement("a");
-          link.href = "tel:" + phone.replace(/[^+\\d]/g, "");
+          link.href = "tel:" + phone.replace(/[^+0-9]/g, "");
           link.dir = "ltr";
           link.textContent = phone;
           phoneList.append(link);
