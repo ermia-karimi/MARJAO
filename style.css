@@ -994,3 +994,22 @@ html{scrollbar-color:#D9A665 #101F2B;scrollbar-width:thin}
 
 /* v100.68: make pressure-line working-pressure requirement explicit */
 .hose-pressure-requirement{margin:8px 0;padding:10px 14px;border:1px solid var(--border,#ded8cd);border-radius:10px;font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.hose-pressure-requirement b{direction:ltr;color:var(--text,#101f2b)}
+
+
+/* Suppliers directory */
+.suppliers-page{min-height:calc(100vh - 180px);background:var(--dark);color:var(--bg);padding:48px 0 64px}
+.suppliers-intro{max-width:760px;margin:0 auto 28px;text-align:center}
+.suppliers-intro h1{font-size:30px;margin:8px 0;color:var(--bg)}
+.suppliers-intro p{font-size:14px;color:#C4CECA;margin:0}
+.suppliers-contact{max-width:820px;margin:0 auto 25px;padding:17px 20px;border:1px solid rgba(217,166,101,.48);border-radius:14px;background:#1B303D;text-align:center}
+.suppliers-contact p{margin:0 0 5px;color:#E8E7DE;font-size:14px}
+.suppliers-contact a{direction:ltr;display:inline-block;color:var(--amber);font-size:20px;font-weight:800;letter-spacing:.5px}
+.suppliers-search{max-width:520px;margin:0 auto 24px;display:flex;align-items:center;gap:10px;padding:0 15px;height:50px;border-radius:12px;background:var(--surface);border:1px solid #D9D4CA;color:var(--ink)}
+.suppliers-search input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font:inherit}
+.suppliers-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.supplier-card{padding:19px 20px;border-radius:14px;background:var(--surface);border:1px solid #D9D4CA;color:var(--ink);min-height:130px}
+.supplier-card h2{font-size:17px;font-weight:800;margin:0 0 8px;color:var(--dark)}
+.supplier-card p{font-size:13px;line-height:1.9;color:#64716F;margin:0;white-space:pre-line}
+.suppliers-state{grid-column:1/-1;text-align:center;padding:30px 18px;border:1px dashed #64716F;border-radius:14px;color:#D2DAD5;font-size:14px}
+.suppliers-disclaimer{margin:25px auto 0;max-width:820px;text-align:center;color:#AEBBB7;font-size:11px}
+@media(max-width:760px){.suppliers-page{padding:32px 0 44px}.suppliers-intro h1{font-size:24px}.suppliers-intro p{font-size:12px}.suppliers-list{grid-template-columns:1fr;gap:10px}.supplier-card{min-height:0;padding:16px}.suppliers-contact{padding:14px}.suppliers-contact p{font-size:12px}.suppliers-contact a{font-size:18px}}
