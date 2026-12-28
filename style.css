@@ -1013,3 +1013,26 @@ html{scrollbar-color:#D9A665 #101F2B;scrollbar-width:thin}
 .suppliers-state{grid-column:1/-1;text-align:center;padding:30px 18px;border:1px dashed #64716F;border-radius:14px;color:#D2DAD5;font-size:14px}
 .suppliers-disclaimer{margin:25px auto 0;max-width:820px;text-align:center;color:#AEBBB7;font-size:11px}
 @media(max-width:760px){.suppliers-page{padding:32px 0 44px}.suppliers-intro h1{font-size:24px}.suppliers-intro p{font-size:12px}.suppliers-list{grid-template-columns:1fr;gap:10px}.supplier-card{min-height:0;padding:16px}.suppliers-contact{padding:14px}.suppliers-contact p{font-size:12px}.suppliers-contact a{font-size:18px}}
+
+
+/* Suppliers directory refinements */
+.suppliers-disclaimer{
+  max-width:820px;
+  margin:16px auto 24px;
+  color:var(--amber);
+  font-size:13px;
+  font-weight:600;
+  line-height:2;
+  text-align:center;
+}
+.supplier-card h2{font-size:18px}
+.supplier-card p{font-size:14px}
+.supplier-phones{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:13px;padding-top:10px;border-top:1px solid #E4DED3}
+.supplier-phones a{direction:ltr;unicode-bidi:isolate;color:#8A5A24;font-size:14px;font-weight:800;text-decoration:none}
+.supplier-phones a:hover{text-decoration:underline;color:#B47B36}
+@media(max-width:760px){
+  .suppliers-disclaimer{font-size:12px;margin:12px auto 20px}
+  .supplier-card h2{font-size:17px}
+  .supplier-card p{font-size:13px}
+  .supplier-phones a{font-size:14px}
+}
