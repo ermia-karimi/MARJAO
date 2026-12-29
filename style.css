@@ -1036,3 +1036,9 @@ html{scrollbar-color:#D9A665 #101F2B;scrollbar-width:thin}
   .supplier-card p{font-size:13px}
   .supplier-phones a{font-size:14px}
 }
+
+
+/* v100.82 — Powerpack is visible in the tool catalogue but unavailable until release. */
+.tool-card-disabled{opacity:.62;filter:saturate(.55);cursor:not-allowed!important;pointer-events:auto}
+.tool-card-disabled:hover{transform:none!important;box-shadow:none!important;border-color:var(--border,#ded8cd)!important}
+.tool-tag-disabled{background:rgba(120,130,130,.14)!important;color:#66736f!important;border:1px solid rgba(120,130,130,.25)}
