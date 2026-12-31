@@ -1942,8 +1942,4 @@ gearToolsGrid.addEventListener('click',event=>{
   homeCategoryGrid.hidden=true;gearToolsGrid.hidden=true;libraryToolbar.hidden=true;workspaceSearch.hidden=true;document.getElementById('workspace').hidden=true;document.getElementById('toolsGrid').hidden=true;panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'});
 });
 
-const backdrop=document.getElementById('modalBackdrop');const modalText=document.getElementById('modalText');
-function openModal(message){modalText.textContent=message;backdrop.hidden=false;}function closeModal(){backdrop.hidden=true;}
-document.getElementById('buyBtn')?.addEventListener('click',()=>openModal('اشتراک ۲۴ ساعته مرجائو ۲۵٬۰۰۰ تومان است. درگاه پرداخت و فعال‌سازی خودکار هنوز راه‌اندازی نشده‌اند؛ بنابراین فعلاً پرداختی انجام نمی‌شود. پس از تکمیل ابزارها، امکان خرید آنلاین فعال خواهد شد.'));
-document.getElementById('modalClose')?.addEventListener('click',closeModal);document.getElementById('modalOk')?.addEventListener('click',closeModal);backdrop?.addEventListener('click',e=>{if(e.target===backdrop)closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 const menuBtn=document.getElementById('mobileMenuBtn');const nav=document.getElementById('mainNav');menuBtn?.addEventListener('click',()=>{const isOpen=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(isOpen));});nav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');}));document.getElementById('year').textContent=new Date().getFullYear();
