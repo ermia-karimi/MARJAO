@@ -96,7 +96,7 @@ const conversionUnits={
  amount:{label:'مقدار ماده',units:{mol:{label:'مول (mol)',f:1},mmol:{label:'میلی‌مول (mmol)',f:0.001},umol:{label:'میکرومول (µmol)',f:1e-6},kmol:{label:'کیلومول (kmol)',f:1000}}},
  molarMass:{label:'جرم مولی',units:{kgmol:{label:'کیلوگرم بر مول (kg/mol)',f:1},gmol:{label:'گرم بر مول (g/mol)',f:0.001},kgkmol:{label:'کیلوگرم بر کیلومول (kg/kmol)',f:0.001},lbmol:{label:'پوند بر مول (lb/mol)',f:0.45359237}}},
  pressureGradient:{label:'گرادیان فشار',units:{Pam:{label:'پاسکال بر متر (Pa/m)',f:1},kPam:{label:'کیلوپاسکال بر متر (kPa/m)',f:1000},barM:{label:'بار بر متر (bar/m)',f:1e5},bar100m:{label:'بار بر ۱۰۰ متر (bar/100 m)',f:1000},psift:{label:'psi بر فوت (psi/ft)',f:22620.6}}},
- rotationalInertia:{label:'ممان اینرسی جرمی',units:{kgm2:{label:'کیلوگرم‌متر مربع (kg·m²)',f:1},gcm2:{label:'گرم‌سانتی‌متر مربع (g·cm²)',f:1e-7},kgcm2:{label:'کیلوگرم‌سانتی‌متر مربع (kg·cm²)',f:1e-4},lbft2:{label:'پوندفوت مربع (lb·ft²)',f:0.0421401}}}
+ rotationalInertia:{label:'ممان اینرسی جرمی',units:{kgm2:{label:'کیلوگرم‌متر مربع (kg·m²)',f:1},gcm2:{label:'گرم‌سانتی‌متر مربع (g·cm²)',f:1e-7},kgcm2:{label:'کیلوگرم‌سانتی‌متر مربع (kg·cm²)',f:1e-4},lbft2:{label:'پوندفوت مربع (lb·ft²)',f:0.0421401}}},
  fluidVelocity:{label:'سرعت حرکت روغن داخل لوله',units:{mms:{label:'میلی‌متر بر ثانیه (mm/s)',f:0.001},cms:{label:'سانتی‌متر بر ثانیه (cm/s)',f:0.01},ms:{label:'متر بر ثانیه (m/s)',f:1},fts:{label:'فوت بر ثانیه (ft/s)',f:0.3048},ftmin:{label:'فوت بر دقیقه (ft/min)',f:0.3048/60}}}
 
 };
